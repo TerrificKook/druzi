@@ -326,7 +326,7 @@ function headArt(){
     oval(x,y,10,5,'#ff999a',null,0,-.17);
     cast(x,y);line('M-5 1L-3 -2M0 1L2 -2M5 1L7 -2','#de777f',1.45);back()
   }
-  line('M12 180Q23 193 32 176',outline,3.8);
+
   for(let a of [[-62,124,5],[-25,98,4],[12,87,3.4],[80,118,5],[67,178,4],[-51,194,3.8],[-1,39,4]])glint(...a)
 }
 function eyes(blink){
@@ -508,123 +508,387 @@ function outfitBadge(i){
     glint(-5,-6,5)
   }
 }
-function costumeDress(i){
-  let [base,bright,shade,trim,shine]=dressTints[i];
-  const silk=vert(251,90,shade,base,bright),edge=vert(275,67,bright,base,shade);
-  // Рукава и подкладка
-  path('M-26 208L34 209L47 221C60 224 66 242 52 251L37 247L33 269H-35L-38 246L-47 242Q-60 221 -26 208Z',vert(209,57,bright,shade),outline,4);
-  path('M-36 216Q-62 224 -48 240L-34 247ZM31 216Q54 220 54 239L41 244Z',bright);
-  line('M43 248L56 243M-43 245L-54 239',trim,5);
-  path('M-38 257L34 257L82 330Q70 349 47 345Q34 361 13 352Q-11 363 -29 351Q-52 357 -62 345Q-78 345 -86 328Z',edge,outline,4);
-  if(i===1){
-    path('M-31 262Q-70 266 -89 312Q-82 329 -60 327Q-53 344 -28 334Q-5 359 21 333Q44 344 56 325Q78 329 86 307Q63 266 31 262Z',silk,outline,4);
-    for(let z=-2;z<=2;z++){
-      cast(z*9-1,264,1,1-.063*abs(z),-z*.414);
-      path('M-9 -5Q-32 44 0 76Q30 46 8 -5Z',edge,'#a81b59',2.7);
-      path('M-4 9Q-19 31 0 64Q-4 37 2 15Z',bright);
-      glint(5,48,4,shine);back()
-    }
-  }else if(i===2){
-    poly([-31,257,-89,309,-57,334,-44,325,-29,346,0,332,24,347,44,327,60,336,87,310,28,257],silk,outline,4);
-    for(let z=-2;z<=2;z++){
-      cast(z*13,261,1,1-.061*abs(z),-z*.42);
-      poly([-9,0,-21,50,0,79,20,50,9,0],bright,'#3062a4',2.4);
-      poly([0,5,-18,50,0,74],base);poly([0,5,0,74,16,50],shine);
-      poly([0,34,10,49,0,60,-9,50],white);back()
-    }
-  }else if(i===3){
-    path('M-30 255Q-84 269 -85 322Q-65 347 -43 330Q-22 354 2 335Q25 347 42 329Q66 343 82 314Q77 274 30 255Z',vert(258,90,base,bright,base),outline,4);
-    path('M-57 266Q-5 298 55 267L76 290Q4 325 -76 291Z',trim);
-    line('M-80 312Q5 353 77 310',trim,9);
-    for(let z=-2;z<=2;z++)glint(z*27,306-abs(z)*3,6,shine);
-    path('M-12 262L-31 310L-20 305L-14 319L7 267M9 262L30 300L18 297L14 310L0 264',shade,outline,2.3)
-  }else if(i===4){
-    path('M-34 264Q-87 294 -92 317L-74 315L-68 335L-43 330Q-8 353 13 340L32 346Q76 345 89 315Q56 323 34 266Z',vert(265,78,'#6440b8','#b977ea','#fed3ff'),outline,4.4);
-    for(let j=0;j<3;j++){
-      cast(0,260+17*j,1.35-j*.21,1);
-      path('M-32 -5Q-57 25 -65 31Q-55 44 -34 37Q-24 52 -7 42Q2 54 22 42Q49 50 61 29Q39 28 31 -4Z',vert(-3,46,shade,base,bright),outline,2.9);
-      line('M-54 34Q-37 33 -34 31Q-22 46 -7 36Q2 49 22 36Q44 44 54 32',shine,3.3);back()
-    }
-    for(let j=-3;j<=3;j++)disc(j*12,275-abs(j)*4,4,shine,shade,1.4)
-  }else{
-    path('M-33 258Q-82 282 -89 316Q-66 343 -46 327Q-21 349 -1 337Q33 353 46 329Q64 339 86 316Q66 276 31 258Z',silk,outline,4.5);
-    for(let z of [-1,1]){
-      cast(0,0,z,1);
-      path('M6 262L30 259Q73 274 85 310Q56 340 30 316Q24 294 6 262Z',i===7?vert(261,67,'#8e63e7','#f99cfb','#ffca66'):edge,outline,3);
-      line('M15 265Q26 287 35 314Q53 330 79 309',trim,4);
-      if(i===5)line('M28 277L47 301L64 296','#fff2c2',2);
-      for(let j of [[30,278],[47,301],[64,296]])glint(j[0],j[1],5,shine);
-      back()
-    }
-    if(i===6)path('M0 265Q-51 306 -28 336Q-5 351 22 340Q46 313 0 265Z',vert(271,73,base,bright,shine),shade,3);
-    if(i===7){
-      poly([-7,261,-36,324,-16,341,0,326,16,341,36,324,7,261],vert(265,70,'#fffec1','#6fffc9','#02a8b8'),outline,3);
-      line('M0 278V321M-12 291L-21 324M12 291L21 324',white,3)
-    }
-    for(let n=-1;n<=1;n++)glint(n*18,325-abs(n)*11,6,n===0?shine:trim)
+// Every line belongs to one hero. Styles are listed by garment pattern,
+// then mapped to the old floor and shop slots without moving a purchase.
+const collections=[
+outfitNames.slice(1),
+'Шиповник|Иней на ягодах|Сборщица нектара|Фиалковый омут|Ветер в малине|Фея бузины|Церемония чая|Корзинка варенья|Ежевичный порт|Лесной лекарь|Травница|Ягодный мусс|Сладкая панда|Черничная бухта|Дикий крыжовник|Поп-звезда сада|Секрет оранжереи|Тёрн в полночь|Зимняя малина|Царица ягод',
+'Листопад|Северный лис|Пилот флюгера|Карп удачи|Огненный хвост|Крылатый клён|Бумажный лис|Садовый мастер|Ловец ветра|Рыжая охота|Лисий чародей|Кленовый сироп|Прыжок тигра|Юнга-лисёнок|Странник прерий|Гитарист осени|Механик листвы|Тайный след|Полярная лиса|Золотая осень',
+'Лилия в ночи|Ледяной бал|Лётчица луны|Свет планктона|Метеорный след|Принцесса крыльев|Шёлк сумерек|Пушинка росы|Капитан звёзд|Бархатная ночь|Пыльца грёз|Сахарная вата|Мотылёк-полосатик|Лунный парус|Сады Марса|Неоновая сцена|Смотритель маяка|Тихие тени|Лунный пух|Затмение',
+'Малахит|Алмазный пик|Шахтёр|Подводный клад|Медный метеор|Перо опала|Горный мудрец|Добытчик самоцветов|Сундук пирата|Каменный филин|Хранитель рун|Медовый кекс|Солнечный барс|Глубоководник|Пески янтаря|Бас из пещеры|Латунный страж|Крылья обсидиана|Белый кварц|Император горы',
+'Белый клевер|Зайка на льду|Прыжок в небо|Кролик жемчужин|Звёздный скачок|Фея морковок|Фестиваль зайчат|Садовница|Заячий остров|Соня в лесу|Волшебный кролик|Зефирка|Мурлыка|Лапки на палубе|Колючий клевер|Ушки в ритме|Будильник|Ночной крольчонок|Ушки в снегу|Праздник весны',
+'Ромашковый луг|Соты изо льда|Пчела-ас|Капля нектара|Жужжащая искра|Пыльца сирени|Медовый шёлк|Пасечница|Медовая флотилия|Тихий улей|Ворожба пчёл|Торт медовик|Шмель|Цветочный рейс|Мёд пустыни|Электропчёлка|Заводной улей|Гроза шершней|Пушистый шмель|Королева улья',
+'Морские анемоны|Айсберг|Пловчиха|Хвост русалки|Течение|Фея рифа|Веер кораллов|Ловец жемчуга|Морская разбойница|Пена волн|Магия прилива|Розовое желе|Полосатый скат|Матроска|Дюны залива|Рок лагуны|Водолазный шлем|Сумрачный риф|Нерпа|Принцесса океана',
+'Мох и маки|Иней на шляпке|Грибной курьер|Джаз у пруда|Гриб-звездочёт|Флейта феи|Театр грибов|Повар боровик|Капитан поганок|Песня филина|Ведьмин круг|Сладкий трюфель|Лесной кот|Морской гриб|Шаман песков|Грибной панк|Музыкальная шкатулка|Летучий сморчок|Снежная шляпка|Маэстро',
+'Алый мак|Морозный дракон|Огненный лётчик|Лава в море|Хвост кометы|Пламенный эльф|Танец дракона|Помощник кузнеца|Адмирал огня|Перья феникса|Укротитель лавы|Перцовый пряник|Тигр вулкана|Огненная волна|Магма пустыни|Громкий рифф|Кузнец|Дракон бездны|Огненный пушок|Владыка вулкана',
+'Пион в тумане|Снежный купол|Верхом на туче|Медуза мечты|Ливень звёзд|Облачная фея|Сонный шёлк|Ловец тучек|Гроза морей|Облако снов|Сонная ведунья|Безе|Пижамка в полоску|Капитан дождя|Ветер саванны|Грозовой бит|Часы сна|Ночь в гроте|Облачный плед|Хозяйка неба',
+'Кошачья мята|Ледяные лапы|Быстрая тень|Морская кошка|Лиловый след|Усатая фея|Тайна фонариков|Котёнок с чаем|Тень пиратки|Следопыт|Чёрная магия|Пирожное лапка|Дикая рысь|Кошка на мачте|Лисичка пустыни|Синти-кошка|Леди сыщик|Бесшумная ночь|Ирбис|Северная корона',
+'Письмо из сада|Хрустальное перо|Почтовый ас|Письмо в бутылке|Срочная доставка|Перья мечты|Бумажные журавли|Посылка с чаем|Почта островов|Хозяйка леса|Письма из сказки|Вафелька|Пёстрый филин|Морская почта|Вестник пустыни|Рок-афиша|Точная доставка|Тёмный курьер|Почтальон севера|Главная сова',
+'Свист листвы|Холодный свист|Воздушный гонщик|Звук воды|Старт ракеты|Звонкий эльф|Песня бамбука|Свистящий чайник|Свистать наверх|Ночной дозор|Чары звука|Карамельная дудка|Рычание|Свист на палубе|Ветер каньона|Ди-джей|Мастер свистков|Ловкий призрак|Свист метели|Главный судья',
+'Роза арены|Фигуристка|Ралли|Аквашоу|Вспышка арены|Фея оваций|Танец лент|Ярмарка|Звезда фрегата|Номер с совами|Гипноз|Цирковой торт|Укротительница|Шоу на воде|Звон прерий|Солистка|Фокусница|Шоу теней|Зимний цирк|Прима арены',
+'Подсолнух|Солнце во льду|Рассветный рейс|Блики на воде|Солнечный ветер|Фея полудня|Золотой веер|Тёплый завтрак|Капитан рассвета|Пёстрый луч|Чары заката|Лимонный крем|Солнечный тигр|Пляжная прогулка|Оазис|Летний хит|Солнечные часы|Тёмное солнце|Зимний луч|Лето навсегда',
+'Цветок апельсина|Фруктовый лёд|Фреш на взлёте|Лагуна манго|Мандариновый след|Фея лимонада|Цитрусовый шёлк|Бариста|Ананасовая бухта|Сок в полночь|Зелье лайма|Сорбет|Полосатый смузи|Яхта Джесси|Кактусовый сок|Диско-фреш|Мастер коктейлей|Ежевичная ночь|Ванильный снег|Королева сока',
+'Роза пустыни|Песок и снег|Пилот дюн|Замок у моря|Песчаная буря|Фея песчинок|Шёпот барханов|Мастер куличей|Клад на пляже|Сова пустыни|Мираж|Песочное печенье|Барханный кот|Смотритель пляжа|Король кактусов|Песочный рок|Часовой мастер|Ночной мираж|Снег на пляже|Дворец дюн',
+'Зимняя роза|Ледяная звезда|Полярный рейс|Море льдинок|Звездопад|Фея метели|Снежный веер|Мастер подарков|Адмирал льдов|Белая совушка|Чудо зимы|Вишни в снегу|Снежный барс|Северный флот|Белая пустыня|Новогодний хит|Полночь|Морозная ночь|Снегурочка|Царица зимы'
+].map(a=>typeof a==='string'?a.split('|'):a);
+// Index of first pattern, direction/stride, width, length, headdress height, tilt, ornamental colour.
+const tailoring=[
+ [0,1,1,1,-29,0,'#52f8be'],[7,7,1.03,.96,-31,-.1,'#da9fff'],[16,3,.94,1,-32,.1,'#ff9944'],
+ [3,9,.9,1.12,-29,-.06,'#8fffff'],[10,13,1.12,.96,-34,.02,'#ffc450'],[18,11,.99,1,-23,.05,'#f49ec8'],
+ [2,17,.91,.93,-29,-.09,'#ffcd52'],[13,19,1.03,.95,-30,.08,'#ff8baf'],[15,9,1,1,-38,-.08,'#f96857'],
+ [4,7,1.06,1,-38,.06,'#2be1ac'],[5,3,.88,.88,-29,-.08,'#b4baff'],[17,13,.97,1.03,-38,.01,'#8a6cfc'],
+ [8,17,1.04,1,-34,-.11,'#ea8147'],[9,11,.95,1,-31,.05,'#77fff1'],[19,7,1,1.06,-26,.09,'#ff6593'],
+ [6,19,1.1,1.04,-29,.04,'#ffb52e'],[11,9,.98,.98,-28,-.06,'#ff7b55'],[14,17,1.07,1,-30,-.04,'#ffc46d'],[1,3,1.01,1.04,-31,.06,'#83deff']
+];
+// Headwear paired with the cut of each design. Numbers above 20 are the new millinery.
+const crownSets=[
+'1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20',
+'21 26 23 6 28 1 24 22 17 27 11 12 13 14 15 16 29 18 19 25',
+'1 29 17 24 5 21 28 8 9 10 11 22 13 14 23 16 27 18 26 20',
+'24 2 29 4 7 6 21 27 9 25 11 12 13 14 15 16 17 18 19 28',
+'7 2 23 29 3 5 24 27 9 10 11 22 13 14 15 16 17 18 26 25',
+'21 7 29 4 5 1 24 22 9 27 11 12 13 14 15 16 17 18 26 20',
+'1 26 29 4 7 21 24 23 9 10 11 12 3 14 15 16 17 27 19 25',
+'21 2 23 4 28 6 24 22 9 10 11 12 13 14 29 16 17 18 26 25',
+'1 26 29 4 5 6 24 22 9 10 11 12 13 14 15 16 17 18 19 27',
+'21 2 17 4 28 6 24 23 9 10 11 22 13 14 15 16 29 18 26 25',
+'1 7 29 4 5 21 24 22 9 27 11 12 13 14 15 16 17 18 19 25',
+'21 2 29 4 5 6 24 22 9 10 11 12 13 14 23 16 27 18 19 7',
+'1 26 17 4 28 21 24 22 9 10 11 12 13 14 15 16 29 18 19 25',
+'1 2 29 4 5 6 24 22 9 27 11 12 13 14 15 16 17 18 26 23',
+'21 2 29 4 5 6 24 8 9 10 11 12 13 14 23 16 17 18 26 25',
+'1 2 29 4 5 6 24 22 9 10 11 12 13 23 15 16 17 18 26 20',
+'21 2 29 4 28 6 24 22 9 10 11 12 13 14 15 16 17 18 19 25',
+'1 26 17 4 5 6 24 22 9 10 11 12 13 14 15 16 27 18 19 25',
+'21 2 29 4 5 6 24 22 9 10 11 12 13 14 15 16 17 18 26 25'
+].map(row=>row.split(' ').map(Number));
+
+const styleBook=new Map();
+const patternNames=['','Платье из лепестков','Мантия с длинными рукавами','Лётный комбинезон','Чешуйчатый шлейф','Плащ со звёздным следом','Пачка с крылышками','Кимоно с поясом','Фартук с кармашком','Сюртук с эполетами','Накидка из перьев','Плащ волшебника','Платье с оборками','Плюшевый комбинезон','Матроска с бантом','Пончо с бахромой','Куртка с молнией','Фрак с цепочкой','Крылатая накидка','Шубка с варежками','Бальное платье'];
+function design(id,look){
+  if(!look)return null;
+  const key=id*32+look;
+  if(!styleBook.has(key)){
+    const [start,step,w,h,top,tilt,thread]=tailoring[id];
+    const cut=(start+(look-1)*step)%20+1;
+    const hat=crownSets[id][cut-1],sleeve=cut===2?(id%2?7:0):(id*7+Math.floor(id/10)*3+[0,1,0,3,7,5,4,0,2,6,8,0,1,4,2,9,3,6,5,4,7][cut])%10;
+    const tone=id===0?cut:1+((cut-1+[0,11,2,5,16,3,19,6,7,14,9,17,8,15,12,4,10,13,1][id])%20);
+    const [b,l,d,t,q]=dressTints[tone],p=[b,l,d,(id&&cut%3!==0)?thread:t,q];
+    const s={key,id,look,cut,w,h,top,tilt,p,thread,hat,sleeve,expression:(cut*7+id*3)%11,
+      name:collections[id][cut-1],fabric:patternNames[cut]};
+    styleBook.set(key,s)
   }
-  path('M-34 253L35 251L33 264L-34 266Z',trim,outline,3.4);
-  cast(6,263,.6);outfitBadge(i);back()
+  return styleBook.get(key)
 }
-function outfitWing(i){
-  const [base,bright,shade,trim,shine]=dressTints[i];
-  const wing=grad(5,5,120,-32,shade,base,bright);
-  if(i>=8){
-    if(i===18||i===11){
-      path('M7 39Q27 -43 119 -53Q84 -23 118 3Q67 -4 76 41Q38 25 29 62Z',wing,outline,4);
-      line('M15 42Q37 -27 116 -51M17 40Q60 3 114 1M21 43L74 40',trim,2.4)
-    }else if([20,14,19,9].includes(i)){
-      for(let j=0;j<4;j++){cast(12,21,1-j*.1,1,-.79+j*.42);
-        path('M0 0Q62 -9 114 -17Q99 18 2 17Z',wing,outline,3);
-        line('M13 6L90 -5',shine,3);back()}
-    }else{
-      path('M5 -10Q57 -42 86 -15Q69 0 111 47Q47 67 5 54Z',wing,outline,4);
-      line('M8 -3Q48 -28 74 -13M21 43Q68 52 96 40',trim,5);outfitStar(64,18,14,shine,outline)
-    }
-  }else if(i===1){
-    path('M7 56Q69 89 92 14Q77 23 74 -1Q36 11 7 56Z',vert(4,70,'#adff95','#24955e'),outline,4);
-    line('M23 51Q50 41 78 24','#89f391',4)
-  }else if(i===2){
-    for(let n=0;n<3;n++){
-      cast(8,28,1-n*.16,1,n*.37);
-      poly([0,5,70,-53,113,-66,92,-20,0,19],wing,outline,3);
-      poly([0,6,110,-63,68,-31],shine);poly([66,-29,109,-61,89,-23],base);
-      back()
-    }
-  }else if(i===3){
-    oval(65,32,49,21,'#a5e3ffe9',outline,4,.13);
-    cast(57,2,1,1,-.46);
-    oval(0,0,62,31,vert(-31,62,'#fffdee','#86e7fc','#888aee'),outline,4);
-    line('M-42 6Q-15 -4 49 -11M0 0L15 21M-16 0L-8 -25','#6b7eca',2.4);
-    oval(32,-15,14,4,white);back()
-  }else if(i===4){
-    path('M8 3Q84 14 92 -22Q129 -2 96 24Q110 46 79 56L64 78Q14 79 8 3Z',wing,outline,4);
-    line('M26 17Q84 35 99 4M28 22Q51 56 85 43M21 25Q28 52 63 64',shine,3.8)
-  }else if(i===5){
-    path('M4 28Q33 40 112 4L94 38L116 52Q61 75 4 38Z',wing,outline,4);
-    line('M10 31Q59 50 97 23',trim,5);outfitStar(79,45,13,shine)
-  }else if(i===6){
-    path('M4 14Q59 -66 122 -49Q117 4 77 19Q112 31 85 73Q20 78 4 14Z',vert(-51,124,bright,base,shade),outline,4);
-    path('M20 17Q77 -8 104 -35Q91 -2 64 6Z',shine);
-    path('M22 20Q69 19 88 46Q45 57 22 20Z',bright);
-    oval(66,33,12,8,base,shine,2,.56);glint(91,-14,8)
-  }else{
-    path('M9 29Q37 17 89 -41Q109 -68 127 -44Q129 -15 85 1Q125 -6 109 33Q91 62 60 43Q78 69 44 74L9 29Z',grad(16,54,94,-43,'#5d51cd','#4bded7','#affba7','#fff6af'),outline,4);
-    path('M37 20Q74 -4 106 -34Q87 13 37 20Z',shade);
-    line('M42 22Q72 15 101 21M36 31L59 42',shine,5);glint(90,-5,9)
+function skinName(id,look){return look?design(id,look).name:id===0?'Изумруд':'Обычный образ'}
+// Body parts use the hero's own scale and move independently. Cache only recent parts.
+const tailorSprites=new Map();
+function cutout(s,part,x,y,w,h,draw){
+  const key=4*s.key+part;
+  let paint=tailorSprites.get(key);
+  if(!paint){
+    paint=sprite(x,y,w,h,()=>draw(s),1.85);
+    if(tailorSprites.size>=60)tailorSprites.delete(tailorSprites.keys().next().value);
+    tailorSprites.set(key,paint)
+  }
+  paint()
+}
+function fabricArt(s){
+  const {cut:i,p:[b,l,d,t,q],thread:C}=s;
+  const satin=vert(-43,72,l,b,d),silk=vert(-17,52,q,l,b),metal=vert(-34,65,'#fffed9','#ffca43','#c4581b');
+  function sew(pts,fill=satin,n=3.5){path(pts,fill,ink,n)}
+  function pleats(y,n,w,z,hue){for(let j=-n;j<=n;j++)oval(j*w,y-abs(j)*1.7,w*.69,z,hue,ink,2.1,j*-.08)}
+  function ribbon(x,y,v){
+    cast(x,y,v);twin(()=>{sew('M0 0Q15 -16 26 -9L22 7Q11 12 0 0Z',t,2.6);line('M3 0L14 -3',d,2.4)});disc(0,0,6,C,ink,2);back()
+  }
+  function belt(y){sew('M-29 '+y+'q29 8 58 0v10q-29 8 -58 0Z',t,2.6);box(-7,y+2,14,13,3,metal,ink,2)}
+  function double(){twin(()=>{for(let j=0;j<3;j++)disc(13,j*12-18,3.8,metal,ink,1.6)})}
+  switch(i){
+    case 1:
+      sew('M-26 -45H26L31 -9L64 15Q30 41 0 27Q-42 44 -66 12L-27 -12Z');
+      for(let j=-2;j<=2;j++){cast(0,-18,1,1,-j*.49);sew('M-12 0Q-25 34 0 49Q28 24 11 -1Z',j%2?satin:silk,2.6);line('M0 7V33',q,2);back()}
+      ribbon(0,-19,1);daisy(0,-16,.6);break;
+    case 2:
+      sew('M-27 -46H27L27 -13L53 30L23 22L0 38L-21 22L-54 31L-26 -11Z');
+      twin(()=>{poly([1,28,16,-14,40,22,22,16],l);line('M3 26L16 -9L42 25',q,3);glint(24,7,6,q)});
+      sew('M-19 -29L0 -16L19 -29L0 12Z',q);poly([0,-19,8,-9,0,6,-8,-9],t,ink,2);break;
+    case 3:
+      twin(()=>{box(0,-23,34,52,13,satin,ink,4);box(2,10,33,12,5,t,ink,2.8);box(14,-10,17,16,3,l,ink,2)});
+      sew('M-30 -44Q0 -29 30 -44L28 -6Q0 3 -28 -6Z',d);line('M0 -36V-7',q,4);belt(-10);outfitStar(-15,-20,8,gold);break;
+    case 4:
+      twin(()=>{cast(1,13,1,1,-.28);sew('M0 0Q28 -18 50 7Q27 35 0 10Z',silk);line('M9 5Q24 1 36 7',t,3.4);back()});
+      sew('M-32 -44H32Q48 -8 0 28Q-44 -5 -32 -44Z');
+      for(let n=0;n<3;n++)pleats(-18+n*12,2-n,12,9,n%2?l:t);
+      disc(0,-22,8,q,ink,2.4);glint(-3,-25,4);break;
+    case 5:
+      sew('M-30 -45H31L31 2L8 16L-29 1Z',d);twin(()=>box(2,-4,25,24,7,b,ink,3));
+      sew('M-32 -42Q0 -1 44 -38L51 -3Q20 9 10 5Q-14 3 -42 29L-34 -2L-64 4Z');
+      line('M-50 -4Q-16 -23 2 -10L31 -4',q,4);outfitStar(9,-9,19,metal);glint(5,-13,6);break;
+    case 6:
+      sew('M-29 -40H29L21 6H-21Z');pleats(12,4,14,12,l);
+      sew('M-23 -22L-65 -1Q-55 23 -31 7Q0 30 29 7Q55 21 65 0L22 -22Z',silk);
+      twin(()=>line('M9 -14L29 5M17 -14L48 7',b,3));ribbon(0,-18,1);glint(0,4,8);break;
+    case 7:
+      sew('M-26 -45H28L45 22Q14 39 -45 27L-30 -18Z',silk);
+      line('M-25 -37L30 20M26 -39L-30 20',d,10);line('M-25 -37L30 20M26 -39L-30 20',t,5);
+      box(-32,-22,64,19,6,d,ink,3);line('M-28 -13H29',gold,3);ribbon(1,-11,.68);daisy(-19,13,.62);daisy(25,6,.47);break;
+    case 8:
+      sew('M-28 -46L28 -46Q71 -16 60 14Q27 34 -43 26Q-78 13 -28 -46Z');pleats(21,3,15,8,q);
+      sew('M-24 -36Q0 -22 24 -36L38 8Q0 34 -38 8Z',q);box(-17,-9,34,23,8,b,ink,2.5);
+      line('M-14 -3H14',l,3);icon('heart',0,3,.44,t);ribbon(-34,-12,.72);break;
+    case 9:
+      sew('M-28 -45H28L47 20L13 24L0 7L-13 24L-47 20Z',d);
+      twin(()=>{line('M32 -8L43 17L15 20',t,4);sew('M5 -38L38 -42L18 -26L30 -21L2 1Z',b,2.4);
+        box(21,-34,24,10,3,metal,ink,3);for(let n=0;n<4;n++)line('M'+(25+5*n)+' -26v10',gold,3)});
+      double();belt(-5);break;
+    case 10:
+      sew('M-30 -44H30Q32 -8 50 14Q0 31 -50 14Z',d);
+      for(let n=0;n<2;n++)for(let j=-3;j<=3;j++){cast(j*11,-16-n*16,.91,1,-j*.23);sew('M-11 0Q-13 29 0 36Q16 22 11 0',n===0?silk:satin,2);line('M0 8V24',q,2.5);back()}
+      disc(0,-16,10,t,ink,3);break;
+    case 11:
+      sew('M-24 -52H24Q30 0 72 22Q43 37 0 28Q-47 43 -71 18Q-28 -3 -24 -52Z');
+      twin(()=>{sew('M1 -28Q15 1 24 29L1 31Z',d,2);line('M32 2L55 19',t,3);outfitStar(35,12,8,gold)});
+      for(let j=-2;j<=2;j++)glint(j*9,13-5*abs(j),4,q);
+      cast(0,-15,.52);outfitBadge(6);back();break;
+    case 12:
+      for(let j=2;j>=0;j--){
+        cast(0,9-j*18,1-j*.19,1);
+        sew('M-49 -27H49L65 3Q44 21 0 20Q-46 22 -65 3Z',j%2?satin:silk);
+        pleats(3,3,18,8,q);for(let x of [-36,0,36])disc(x,1,5.5,'#ff4972',ink,2);back()
+      }
+      ribbon(0,-18,.9);break;
+    case 13:
+      twin(()=>{box(0,-20,33,46,16,b,ink,3.3);line('M7 14L27 12',d,5)});
+      oval(0,-15,37,35,satin,ink,4);oval(0,-8,19,24,q,ink,3);
+      twin(()=>{for(let j=0;j<3;j++)poly([33,-22+j*11,18,-16+j*11,33,-12+j*11],d)});glint(0,-4,6,t);break;
+    case 14:
+      sew('M-28 -42H28L28 -12L46 13Q0 39 -46 13L-28 -13Z',q);
+      for(let j=0;j<3;j++)line('M-34 '+(-7+j*9)+'q34 15 68 0',d,5);
+      sew('M-42 -38L0 -25L42 -38L33 -14L0 -2L-33 -14Z',b);
+      line('M-35 -24L0 -9L35 -24',q,3);ribbon(0,-10,.85);break;
+    case 15:
+      for(let j=-4;j<=4;j++)line('M'+(j*13)+' '+(21-abs(j)*7)+'v14',t,5);
+      sew('M-32 -45L29 -45L70 -7L0 29L-69 -8Z',silk);
+      line('M-57 -6L0 20L57 -6',d,8);line('M-48 -16L0 6L48 -16',b,5);
+      poly([0,-28,16,-11,0,6,-16,-11],t,ink,2.4);break;
+    case 16:
+      twin(()=>{box(1,-13,29,39,9,d,ink,3);line('M9 10L20 16M12 5L24 11',l,3)});
+      sew('M-37 -43H34L29 6L-33 10Z','#20243e');line('M15 -29L-9 10',q,5);
+      twin(()=>{sew('M3 -36L37 -44L20 -26H32L17 -8Z',b);disc(22,-23,3,q)});
+      poly([-12,-26,2,-26,-5,-12,6,-12,-12,6,-8,-6,-20,-6],t,ink,2);break;
+    case 17:
+      sew('M-29 -45H29L49 32L9 16L0 -1L-14 14L-43 33Z',d);sew('M-23 -32H23L26 -4L0 13L-26 -4Z',silk);
+      ribbon(0,-27,.73);line('M-28 -12Q-10 13 14 -6',ink,6);line('M-28 -12Q-10 13 14 -6',gold,3);
+      disc(18,-2,11,metal,ink,3);disc(18,-2,8,q);line('M18 -8V-2L23 0',ink,2);break;
+    case 18:
+      sew('M-33 -49H33L46 19L22 9L0 30L-25 7L-47 16Z',d);
+      twin(()=>{sew('M1 -27L50 -57L37 -17L15 11Z',b);line('M10 -12L35 -32',t,3)});
+      poly([0,-27,13,-13,0,5,-13,-13],C,ink,3);glint(-1,-18,6);break;
+    case 19:
+      box(-41,-49,82,73,28,satin,ink,4);pleats(19,3,11,10,q);
+      line('M0 -24V11',d,4);for(let j=0;j<3;j++)disc(0,-17+j*11,4,t,ink,2);
+      twin(()=>{box(12,-5,19,14,6,d,ink,2);oval(27,-28,19,11,q,ink,3,.16)});break;
+    case 20:
+      sew('M-29 -45H29L27 -22Q71 -5 76 25Q0 45 -76 24Q-68 -9 -27 -22Z',silk);
+      twin(()=>{sew('M0 -19Q45 -33 75 13Q40 27 0 -19Z',satin);
+        for(let j=1;j<=6;j++)disc(j*10,3+j*3-abs(j-4)*3,3.8,q,ink,1.4)});
+      ribbon(0,-21,1);outfitStar(0,6,13,metal);glint(0,3,6);break;
   }
 }
-const outfitCache=[];
-function costume(i){
-  if(!outfitCache[i])outfitCache[i]={
-    body:sprite(-103,201,206,165,()=>costumeDress(i),1.7),
-    pin:sprite(-34,-34,68,68,()=>outfitBadge(i),2),
-    wing:sprite(-8,-74,146,162,()=>outfitWing(i),1.65)
-  };
-  return outfitCache[i]
+
+
+function sleeveArt(s){
+  const [b,l,d,t,q]=s.p,C=s.thread,g=vert(0,68,l,b,d);
+  const a=(pts,f=g)=>path(pts,f,ink,3.3);
+  switch(s.sleeve){
+    case 0:
+      a('M-9 -6Q7 -16 22 3Q36 22 52 69Q18 76 -10 59Q3 30 -9 -6');
+      line('M-6 53Q22 65 47 60',t,6);line('M9 10Q12 30 25 49',l,3);
+      for(let j=0;j<3;j++)glint(8+12*j,51-j*8,6,q);break;
+    case 1:
+      oval(8,11,20,23,g,ink,3);oval(13,23,19,10,q,ink,2.4,.15);disc(14,32,12,C,ink,3);break;
+    case 2:
+      a('M-14 -1L13 -12L36 26L2 40Z');line('M0 29L30 18',q,7);disc(23,36,11,l,ink,3);break;
+    case 3:
+      a('M-5 -10L16 -9L32 14L9 30L-10 15Z',d);box(5,13,28,25,8,b,ink,3);line('M11 24H27',q,4);disc(25,41,10,t,ink,3);break;
+    case 4:
+      a('M0 0Q40 13 40 56Q24 68 13 51Q-4 58 -7 33Z');
+      line('M2 32Q8 54 28 44',l,4);a('M2 5Q42 -5 43 20L16 25Z',t);disc(34,22,10,l,ink,3);break;
+    case 5:
+      a('M-12 0L42 -19L34 -3L61 -9L48 7Q63 9 68 14Q46 18 42 39Q31 25 25 46Q19 27 0 25Z');
+      line('M6 4L42 34M8 3L59 14M10 1L44 -3',t,3);break;
+    case 6:
+      for(let j=0;j<3;j++){cast(-2,1,1,1,j*.48-.6);a('M0 -9Q34 -9 48 10Q19 27 -3 14Z',j===1?t:g);line('M1 4L31 8',q,2);back()}break;
+    case 7:
+      a('M-10 -3Q22 -28 30 2L38 64L5 74L-4 57Z');
+      line('M3 63L34 53M1 53L32 43',t,4);daisy(16,26,.64);break;
+    case 8:
+      a('M-11 -7L23 -2Q29 19 14 29L-9 10Z');disc(19,21,15,q,ink,3);disc(27,34,13,C,ink,3);
+      line('M19 30L34 27',b,4);break;
+    default:
+      a('M-11 -6L31 -9L48 26L24 20L20 34L-7 22Z');line('M2 15L38 10',t,4);
+      for(let j=0;j<4;j++)line('M'+(j*7+4)+' 20v16',q,2.6);break
+  }
+  glint(7,6,5)
 }
+function trailArt(s){
+  const {p:[b,l,d,t,q],id,cut:i}=s;
+  const g=grad(-2,0,66,-23,l,b,d),wing=(z,f=g)=>path(z,f,ink,3);
+  // Large secondary shapes have their own hinge, distinct from the sleeves.
+  if(i===18||i===6||i===5){
+    if(i===18){wing('M0 -8Q38 -66 83 -54Q52 -35 80 -19Q54 -26 58 8Q22 -6 15 26Z');line('M9 -6L66 -48M15 -7L55 1',t,3)}
+    if(i===6){wing('M0 1C80 -102 96 -20 48 1C94 41 16 60 0 1Z');wing('M9 -5Q60 -49 63 -30Q51 -8 9 -5Z',q);oval(39,16,14,9,t,ink,2,.52)}
+    if(i===5){wing('M2 0Q53 7 76 -30L70 1L92 9Q41 35 0 14Z');line('M17 7Q58 13 76 -11',t,4);outfitStar(52,11,10,q)}
+  }else if(i===1||i===20||i===7||i===12){
+    wing('M4 3C56 -59 94 -16 68 8Q42 22 4 3Z');wing('M12 5Q81 5 73 43L57 29L40 42Q46 18 12 5Z',t);
+    line('M15 2L58 -10',q,3);
+  }else if(i===11||i===2||i===9||i===17){
+    wing('M-11 -36Q23 -41 34 -11Q52 32 76 48L42 41L36 60L-17 42Z',d);
+    line('M21 -18Q50 34 62 41',t,4);glint(38,33,8,q)
+  }else if(i===14||i===4){
+    wing('M-6 0Q12 -24 38 -34L34 -16L68 -27Q37 27 0 24Z');line('M6 11L43 -12',q,3)
+  }else if(i===3||i===16){
+    wing('M-4 -9L12 -28L18 -17L48 -38L42 -12L63 -15L33 18L1 11Z',t);line('M6 7L42 -19',q,4)
+  }else if(i===19||i===10){
+    for(let n=0;n<3;n++)oval(17+n*11,-11+n*9,13,25,n===1?l:q,ink,3,-.88);
+  }else{
+    wing('M0 -6Q24 -22 50 -11L39 -1L54 10Q20 4 0 24Z',t);line('M13 1L37 -9',q,3)
+  }
+}
+function modelSuit(s,t,walk,power){
+  const {id,cut:i,p,w,h}=s,flap=sin(t*3.1+i)*.08;
+  cast(0,0,w,h);
+  twin(v=>{
+    cast(23,-22,1,1,flap+v*walk*.12-power*.22);
+    cutout(s,2,-23,-76,121,144,trailArt);back()
+  });
+  cast(0,-29,1,1,walk*.06+flap*.25);c.translate(0,29);
+  cutout(s,0,-84,-65,168,112,fabricArt);back();
+  twin(v=>{
+    if(id===0&&v===1&&[1,2,3,4,8].includes(s.sleeve)){
+      oval(38,-26,14,13,p[0],ink,3);line('M30 -17Q40 -13 48 -22',p[3],4);return
+    }
+    const long=s.sleeve===0||s.sleeve===7;
+    cast(32,-37,1,long?(s.id===0?1.32:1.04):1,v*walk*.18+flap-(long?.28:.67)*power);
+    cutout(s,1,-17,-34,94,115,sleeveArt);back()
+  });
+  // Pendants are cut for the character, including a key, a whistle and a citrus wheel.
+  cast(0,-16,1,1,flap);
+  if(id===0)jewel(0,10,14,25,.05);
+  else if(id===1){for(let j of [-1,1])disc(j*5,0,6,'#ac3b96',ink,2);disc(0,6,6,'#d06aeb',ink,2)}
+  else if(id===2)poly([-13,-2,-6,-2,-6,-8,-3,-5,0,-14,4,-5,9,-9,8,-2,14,-3,6,7,-6,7],'#ff9348',ink,2);
+  else if(id===3){disc(0,0,10,ink,white,2);path('M2 -8A8 8 0 1 0 8 4Q-4 4 2 -8',qColor(s))}
+  else if(id===4)poly([-12,-4,-6,-10,5,-10,13,-4,0,12],gold,ink,2);
+  else if(id===5)daisy(0,0,.62);
+  else if(id===6)poly([0,-11,11,-5,11,6,0,12,-11,6,-11,-5],gold,ink,2.5);
+  else if(id===7){disc(0,2,11,'#fea4cf',ink,2);glint(-3,-1,6)}
+  else if(id===8){line('M3 -9V5L-6 6',ink,4);disc(-4,6,6,gold,ink,2)}
+  else if(id===9)path('M0 11Q-16 5 -5 -12L0 -3L6 -16Q17 4 0 11Z','#ff753b',ink,2);
+  else if(id===10){for(let j=-1;j<2;j++)disc(j*7,abs(j)*4,7,qColor(s),ink,2)}
+  else if(id===11){disc(0,0,9,'#fedb67',ink,2);twin(()=>disc(8,-7,4,gold,ink,2))}
+  else if(id===12){box(-14,-8,28,17,3,white,ink,2);line('M-13 -6L0 3L13 -6','#bb563d',2)}
+  else if(id===13){box(-4,-7,19,10,2,p[1],ink,2);disc(-5,1,9,p[3],ink,2)}
+  else if(id===14){path('M-11 5Q0 -24 11 5Z',gold,ink,2);disc(0,7,4,gold,ink,1.8)}
+  else if(id===15)outfitStar(0,0,14,gold,ink,9);
+  else if(id===16){disc(0,0,11,'#ff912a',white,2);line('M0 -10V10M-9 -5L9 5M-9 5L9 -5',white,1.7)}
+  else if(id===17){box(-11,-9,22,18,4,gold,ink,2);line('M-7 -5L7 5M7 -5L-7 5',ink,3)}
+  else for(let j=0;j<3;j++){cast(0,0,1,1,j*pi/3);line('M-10 0H10',ink,6);line('M-10 0H10M-6 -4L-3 0L-6 4M6 -4L3 0L6 4',mint,2);back()}
+  back();back()
+}
+function qColor(s){return s.p[4]}
+function characterHat(s){
+  const {id,hat:i,p:[b,l,d,t,q],thread:C}=s;
+  const g=vert(-80,85,l,b,d),cap=(z,f=g)=>path(z,f,ink,4);
+  if(i<=20)hatArt(i,s.p);
+  if(i===21){
+    twin(()=>{cap('M0 -27C62 -99 117 -41 72 -14Q32 -6 0 -27');line('M8 -24L52 -37',q,4)});
+    disc(0,-29,21,t,ink,4);daisy(0,-30,.94)
+  }else if(i===22){
+    box(-60,-43,120,38,10,l,ink,4);line('M-58 -16H59',t,7);
+    for(let j=-1;j<2;j++)disc(j*44,-55+9*abs(j),32,q,ink,3.5);
+    box(-55,-47,110,23,11,q);icon('heart',0,-32,.96,b)
+  }else if(i===23){
+    oval(0,-19,94,21,g,ink,4);cap('M-60 -14Q-58 -73 3 -70Q59 -70 60 -14Q0 -2 -60 -14');line('M-55 -29Q0 -16 56 -29',t,9);daisy(54,-29,1.1)
+  }else if(i===24){
+    twin(()=>{disc(47,-51,32,d,ink,4);disc(41,-57,22,b,ink,3);line('M12 -49L71 -31',gold,6);daisy(64,-34,.84)});
+    cap('M-59 -16Q0 -99 65 -9Q4 -14 -17 -31Q-24 -12 -59 -16Z')
+  }else if(i===25){
+    cap('M-70 -9L-77 -68L-38 -40L-26 -80L-5 -52L5 -97L26 -49L55 -77L49 -40L81 -56L68 -11Q0 -28 -70 -9Z',vert(-88,81,q,gold,'#df633e'));
+    for(let j=-1;j<=1;j++){cast(j*43,-37+abs(j)*3);poly([0,-15,11,0,0,12,-11,0],j?C:b,ink,3);glint(-2,-4,5);back()}
+  }else if(i===26){
+    cap('M-69 -20Q-63 -89 2 -76Q28 -74 46 -88Q66 -56 66 -21Z');
+    for(let n=-2;n<=2;n++)line('M'+n*21+' -29l'+(-n*4)+' -32',t,4);
+    disc(48,-77,20,q,ink,4);box(-74,-34,148,29,12,l,ink,4);outfitStar(0,-23,14,t)
+  }else if(i===27){
+    cap('M-61 -14Q-77 -49 -29 -69Q68 -98 84 -48Q88 -18 50 -20Z');
+    path('M-45 -25Q4 -34 55 -24Q16 3 -61 -5Z',d,ink,4);box(-12,-79,21,12,6,t,ink,3);glint(55,-56,13)
+  }else if(i===28){
+    cap('M-66 -12Q-44 -55 -78 -90Q-35 -86 -17 -40Q-11 -79 3 -98Q27 -75 18 -44L62 -78L56 -42L86 -53L60 -12Z');
+    line('M-57 -18Q0 -42 62 -18',t,10);outfitStar(-27,-36,20,q)
+  }else if(i===29){
+    cap('M-75 -1Q-75 -85 0 -81Q75 -81 75 -1Q0 -44 -75 -1Z');
+    line('M-65 -32H65',d,13);
+    twin(()=>{disc(30,-36,26,t,ink,4);disc(30,-36,20,vert(-52,33,'#87feff','#244384'),ink,3);line('M20 -39L35 -51',q,5)})
+  }
+  const knot=(s.cut+id)%4;
+  cast((knot===1?-1:1)*56,-18, .79,.79,(knot-1)*.23);
+  if(knot===2)ribbonTie(C,t);
+  else if(knot===1){disc(0,0,12,C,ink,3);glint(-2,-3,8);line('M0 11V31',gold,3);disc(0,34,6,q,ink,2)}
+  else if(knot===0){leafArt(0,0,36,.94,C,b);daisy(-2,0,.73)}
+  back()
+}
+function ribbonTie(fill,gem){
+  twin(()=>{path('M0 0Q22 -20 26 -6L21 12L3 6L20 30L8 27L-1 35Z',fill,ink,3)});disc(0,1,8,gem,ink,3)
+}
+function wearHat(s,t){
+  const d=s.id===0;
+  let k=d?1.27:s.id===8?1.01:s.id===1?.93:[2,5,9,11,16].includes(s.id)?.71:.83;
+  const side=(s.cut+s.id)%4===0&&s.id!==8;
+  const shift=side?((s.id%2?-1:1)*(d?39:28)):0;if(side)k*=.82;
+  cast(shift,d?86:s.top,k,k,s.tilt+shift*.006+.025*sin(t*3.2));
+  cutout(s,3,-102,-112,204,153,characterHat);back()
+}
+function styleFace(s,t,happy){
+  const {id,expression:m,p}=s,D=id===0,night=id===3||id===10||id===11,col=night?'#edffff':'#152035';
+  const y=id===9?-4:id===10?9:id===1||id===3?12:id===4?6:4,dx=id===9?32:id===4?29:id===2?31:25;
+  const shut=(t+id*.43)%3.56<.12||happy;
+  if(D)cast(14,149,1.34,1.54,-.16);else cast(0,y);
+  for(let side of [-1,1]){
+    cast(side*(D?24:dx),0,side,1);
+    if(shut||m===1||m===5&&side===1||m===9&&side===-1){
+      line(m===9?'M-10 2L8 -6M-10 2L9 5':'M-10 3Q-2 -10 11 3L15 -1',col,4);
+    }else if(m===3){line('M-10 -1Q0 9 11 0L16 -5',col,4);line('M3 3L6 8',col,2)}
+    else if(m===7){icon('heart',0,1,.92,'#ff3279');glint(-5,-5,4)}
+    else if(m===10){outfitStar(0,0,15,gold,col);glint(-3,-4,5)}
+    else{
+      if(m===2)line('M-9 -13L13 -21',col,3.8);
+      if(m===6)line('M-8 -21Q5 -27 12 -18',col,3);
+      const h=m===8?8:m===2?12:15;
+      if(D||night||m===6)oval(0,0,13,h+1.5,night?p[1]:white,ink,2);
+      oval(0,0,10,h,ink);oval(0,h*.57,6,3,p[0]);disc(-3,-h*.35,4,white);disc(4,2,2,white);
+      if([0,5,8,9].includes(m))line('M6 -4L15 -9M9 0L15 -2',col,2.5);
+      if(m===4){disc(0,1,21,null,ink,4.2);disc(0,1,20,null,gold,2.4);line('M-14 -7L-9 -13',white,2.6)}
+    }
+    if(!D&&id>=5&&id!==9)oval(16,16,8,4,'#ff8b9b');
+    if([1,5,7].includes(m)&&!D)line('M12 13L9 18M17 13L14 18', '#ff4c74',2);
+    back()
+  }
+  if(m===4)line('M-6 0Q0 -6 6 0',gold,3);
+  cast(0,D?18:id===9?29:13);
+  if(id===12)poly([-10,-3,0,-8,10,-3,0,8],gold,ink,2.6);
+  else if(m===6||m===3){oval(0,6,5.1,6.6,'#8f3956',col,2.4);if(m===3){disc(13,4,6,'#a8edff98',col,1.2);glint(11,2,3)}}
+  else if((id===2||id===5||id===11||m===8)&&!happy){
+    poly([-5,-2,5,-2,0,3],'#fe8caa',col,1.6);line('M0 3Q-4 13 -11 6M0 3Q4 13 11 6',col,2.8)
+  }else if(happy||[1,5,7,9,10].includes(m)){
+    path('M-10 -1Q0 3 10 -1Q8 18 -4 12Q-9 10 -10 -1Z','#b52859',col,2.8);oval(1,9,5,3,'#ff90b5')
+  }else if(m===2)line('M-8 7Q3 7 10 -1',col,3.3);
+  else line('M-8 1Q0 12 8 1',col,3);
+  back();back()
+}
+
+
 function druz(x,y,h,time,stride=0,face=1,sing=0,look=data.looks[0]){
-  const k=h/402,swing=sin(time*13)*stride,bob=sin(time*2.7),d=look?costume(look):null;
+  const k=h/402,swing=sin(time*13)*stride,bob=sin(time*2.7),d=design(0,look);
   cast(x,y,face*k,k);
   for(let i of [-1,1]){
     cast(i*24+swing*13*i,-max(0,swing*i)*23,i,1,i*.08+swing*.26);
@@ -637,28 +901,14 @@ function druz(x,y,h,time,stride=0,face=1,sing=0,look=data.looks[0]){
     back()
   }
   c.translate(0,-401+bob*3-abs(swing)*9-sing*5);
-  if(d)for(let side of [-1,1]){
-    let f=sin(time*(look===3?15:5)+look*.61),flap=look===1||look===5? .12:.29;
-    cast(32*side,242,side*(.91+f*flap*.43),1,side*(f*flap*.53-sing*.22));d.wing();back()
-  }
-  cast(0,257,1+abs(swing)*.05,1-.022*bob,.07*swing+.013*bob);c.translate(0,-257);(d||art).body();back();
+  if(d){cast(0,298,1.39,1.67,swing*.06);modelSuit(d,time,swing,sing);back()}
+  else{cast(0,257,1+abs(swing)*.05,1-.022*bob,.07*swing+.013*bob);c.translate(0,-257);art.body();back()}
   cast(57,242-10*sing,1,1,.19+swing*.105+bob*.035+sing*.26);art.fork();back();
   cast(0,205,1,1,-.035+sin(time*1.9)*.043+swing*.048);c.translate(0,-205);art.head();
-  if(time%3.73<.14)eyes(true);else art.eyes();
-  if(look>=8){headpiece(look,0,81,1.35,.032*bob);glint(-80,65,6+3*bob)}else if(d){
-    cast(-83,95,1.08,1.08,-.28+.07*bob);
-    if(look===1||look===5||look===7){
-      for(let i of [-1,1]){
-        cast(0,0,i,1,-.5);
-        path('M0 0Q35 -43 42 -18L45 5Q38 21 0 0Z',dressTints[look][0],outline,3);
-        line('M4 0L28 -7',dressTints[look][1],4);back()
-      }
-    }
-    d.pin();back();glint(-103,78,3+6*abs(sin(time*2.1)));
-    if(look>=4)for(let i=0;i<3;i++)disc(-104+sin(time*3+i*.6)*4,119+i*10,5-i*.7,dressTints[look][4],outline,1.7)
-  }
+  if(d){styleFace(d,time,sing>.62);wearHat(d,time)}
+  else{line('M12 180Q23 193 32 176',outline,3.8);if(time%3.73<.14)eyes(true);else art.eyes()}
   back();
-  cast(-4,1,1,1,-.022*stride);art.hand();back();
+  if(!d||[0,5,6,7,9].includes(d.sleeve)){cast(-4,1,1,1,-.022*stride);art.hand();back()}
   if(d)for(let n=0;n<3;n++){
     let t=(time*.66+n/3)%1;
     glint((n%2?1:-1)*(104+14*sin(t*tau+n*2)),343-t*111,9*sin(t*pi),dressTints[look][4])
@@ -900,13 +1150,131 @@ const gearList=[
   ['Искра',14,'#b4ceff',[0,0,0,-1.5,0],'Силы вернутся на 1,5 с быстрее'],
   ['Перо ветра',16,'#82fff2',[.3,.3,0,0,0],'Ходьба и бег быстрее на 0,3 кл/с'],
   ['Шарф тумана',20,'#dfacff',[0,0,1,0,-.4],'Силы +1 с • заметят на 0,4 кл. ближе'],
-  ['Колокол рывка',22,'#ff99ad',[0,1,-1,0,.5],'Бег +1 кл/с • силы −1 с • заметнее на 0,5 кл.']
-].map(([name,price,color,delta,tip])=>({name,price,color,delta,tip}));
+  ['Колокол рывка',22,'#ff99ad',[0,1,-1,0,.5],'Бег +1 кл/с • силы −1 с • заметнее на 0,5 кл.'],
+  ['Мягкие лапки',26,'#ffb4d7',[.1,0,0,0,-.4],'Тише и чуть быстрее при ходьбе'],
+  ['Бутон росы',30,'#80ffe4',[0,0,1,-.5,0],'Больше сил и короче отдых'],
+  ['Волчок',38,'#ff9b88',[0,.8,0,.7,0],'Быстрый бег, отдых чуть дольше'],
+  ['Карманный парус',45,'#9bdefb',[.5,0,0,0,.2],'Шаг шире, но тебя легче заметить'],
+  ['Маска тени',55,'#c7abff',[0,-.2,0,0,-.9],'Тише на 0,9 клетки, бег чуть медленнее'],
+  ['Мятный чай',65,'#82f0ba',[0,0,.5,-1,0],'Полсекунды сил и быстрый отдых'],
+  ['Обруч света',75,'#ffee89',[.2,.4,.5,0,0],'Ускоряет шаг и бег, даёт силы'],
+  ['Джем из звёзд',90,'#ff98db',[0,0,3,1,.2],'Три секунды сил, но ты ярче'],
+  ['Ролики',110,'#ffaf64',[.4,.7,-.5,0,0],'Мчись быстрее, силы кончатся раньше'],
+  ['Крылатый плащ',135,'#adbcff',[0,.5,0,0,-.5],'Быстрый и тихий бег'],
+  ['Маячок',155,'#ff647f',[0,.9,1,0,1.3],'Для погони. Манит твистеров издалека'],
+  ['Песочные часы',180,'#fbdf8b',[0,0,1.5,-1,0],'Дольше беги и быстрее отдыхай'],
+  ['Клевер удачи',0,'#83ffa4',[.2,0,.5,0,0],'Бодрый шаг и ещё полсекунды сил',2],
+  ['Фонарь светлячка',0,'#ffce75',[0,.5,.5,0,.5],'Больше сил и скорости для погони',4],
+  ['Брошь совы',0,'#ddbdff',[0,0,1,0,-.5],'Дополнительные силы и скрытность',7],
+  ['Радужный зонт',0,'#92ffff',[.4,0,0,-.8,0],'Шаг быстрее, отдых короче',11],
+  ['Раковина прилива',0,'#ffb2b0',[0,.6,1,0,0],'Беги быстрее и на секунду дольше',15],
+  ['Ключ от сада',0,'#b7ff99',[.3,0,0,0,-.8],'Тихая и быстрая ходьба',21],
+  ['Рюкзак кометы',0,'#ff9e7d',[.3,.8,0,0,0],'Двойное ускорение для шага и бега',30],
+  ['Зимняя лира',0,'#b4eaff',[0,0,2,-1,0],'Две секунды сил и быстрый отдых',45],
+  ['Туманный кот',0,'#b29aff',[0,.5,0,0,-1],'Твистеры заметят на клетку ближе',65],
+  ['Корона эха',0,'#ffdf67',[.4,.7,1.5,-.5,-.3],'Улучшает все пять характеристик',90]
+].map(([name,price,color,delta,tip,at=0])=>({name,price,color,delta,tip,at}));
+function grantGear(p,n){
+  let earned=-1;
+  for(let i=20;i<gearList.length;i++){
+    if(gearList[i].at<=n&&!(p.bag&(1<<i))){p.bag|=1<<i;earned=i}
+  }
+  return earned
+}
+function gearShelf(x,y,id){
+  const page=Math.floor(trialGear/10);
+  for(let i=0;i<3;i++)badgeButton(x+(i-1)*149,y-164,141,52,null,['Базовые','Редкие','За этажи'][i],()=>{buttons=[];wardBrowse(i*10)},page===i);
+  for(let j=0;j<10;j++){
+    const n=10*page+j,a=gearList[n],u=x+(j%5-2)*88,v=y-92+87*Math.floor(j/5);
+    const have=!!(data.bag&(1<<n)),locked=a.at&&!have,mark=data.kits[id]&(1<<n)?2:locked?1:0;
+    wardTile(u,v,79,77,n===trialGear,a.color,mark,have?0:a.price,()=>{
+      gearIcon(n,u,v-(have?0:10)+(n===trialGear?2*sin(clock*3):0),have?.91:.71);
+      if(locked)text('Эт. '+a.at,u,v+24,16,white,ink,3,850)
+    },()=>wardBrowse(n))
+  }
+}
+function relic(i,a,g,h){
+  const edge=(d,f=g,w=3.6)=>path(d,f,ink,w),snow='#e6ffff',shade='#303365',coral='#f8497a',stem='#087859';
+  function pair(fn){twin(fn)}
+  function petalGem(x,y,r,fill){disc(x,y,r,fill,ink,2.7);glint(x-2,y-3,r*.48)}
+  switch(i){
+    case 8:
+      edge('M-25 16Q-23 7 -14 6Q-1 -17 12 4Q31 13 24 24Q19 32 0 25Q-26 35 -25 16Z');
+      for(let j of [-3,-1,1,3])oval(j*8,abs(j)*6-31,7,10,a,ink,3,j*.16);icon('heart',0,14,.51,coral);break;
+    case 9:
+      pair(()=>edge('M0 22Q-3 -5 31 0Q28 25 0 22Z','#3cdb75'));line('M0 27V-7',stem,5);
+      edge('M0 -34Q33 4 0 12Q-33 4 0 -34');glint(-5,-5,7);break;
+    case 10:
+      box(-6,-31,12,25,5,h,ink,3);edge('M-29 -6H29L0 32Z',h);oval(0,-7,31,12,a,ink,3);
+      line('M-16 7Q0 14 16 7',coral,6);glint(6,-6,6);break;
+    case 11:
+      edge('M-1 -32V11H-29Z',snow);edge('M4 10V-27Q23 -18 25 7Z',g);edge('M-33 14H33L18 28H-15Z',h);
+      line('M-24 29Q-10 33 0 28Q10 34 29 28','#45edff',4);break;
+    case 12:
+      pair(()=>{edge('M0 -10Q16 -18 34 -23Q33 11 15 18Q6 16 0 9Z',shade);edge('M5 0L25 -9Q17 12 5 0Z',a,2)});
+      poly([0,-24,8,-11,0,2,-8,-11],h,ink,3);break;
+    case 13:
+      disc(20,6,12,null,ink,9);disc(20,6,12,null,a,4);edge('M-26 -7H19Q18 34 -4 28Q-24 29 -26 -7Z');
+      oval(-4,-7,23,6,stem,ink,3);line('M-7 -16Q-16 -23 -6 -32M4 -16Q13 -21 7 -27',white,3);icon('heart',-3,11,.48,white);break;
+    case 14:
+      cast(0,0,1,.55,-.56);disc(0,0,26,null,ink,13);disc(0,0,26,null,a,8);back();
+      outfitStar(16,-17,16,h);glint(-16,14,9);break;
+    case 15:
+      box(-24,-21,48,50,12,g,ink,4);edge('M-28 -18L-21 -31H20L28 -18Q17 -9 9 -15Q0 -7 -8 -15Q-22 -8 -28 -18Z',coral);
+      outfitStar(0,5,17,h);disc(14,18,3,white);break;
+    case 16:
+      edge('M-27 6V-26H-6Q-1 -5 23 -6L31 8Q28 16 -24 13Z');
+      line('M-25 -18H-11M-14 -7H-3M-10 0H2',snow,4);
+      for(let j of [-18,0,18])petalGem(j,21,9,coral);break;
+    case 17:
+      edge('M-17 -25L18 -25Q15 1 32 20Q0 12 -23 31L-17 17L-34 18Q-19 -5 -17 -25Z',shade);
+      edge('M-17 -25L0 -16L18 -25Q21 -1 0 -4Q-22 -1 -17 -25',a);outfitStar(0,-9,10,h);line('M8 -2L17 14',a,4);break;
+    case 18:
+      edge('M-13 18L-6 -12L-17 -14L-25 27L-12 30Z',shade);edge('M-26 -12L-26 -24L-7 -24L22 -33V-1L-7 -12Z',h);oval(20,-16,10,19,a,ink,4);line('M28 4L34 11M15 5V17M6 4L0 12',a,4);break;
+    case 19:
+      edge('M-20 -26H20Q21 -7 5 0Q21 9 20 25H-20Q-21 7 -5 0Q-21 -7 -20 -26Z',snow);
+      path('M-14 -17H14L0 -2ZM0 10L15 21H-15Z','#f78d1b');box(-26,-32,52,9,4,h,ink,3);box(-26,22,52,9,4,h,ink,3);break;
+    case 20:
+      line('M3 5Q-4 18 -18 30',ink,9);line('M3 5Q-4 18 -18 30',a,5);
+      for(let j=0;j<4;j++){cast(0,-4,1,1,j*pi/2);edge('M0 2C-29 -12 -10 -32 0 -19C17 -33 25 -14 0 2Z',j%2?a:'#26c686',2.8);back()}petalGem(0,-4,6,gold);break;
+    case 21:
+      disc(0,-20,11,null,ink,5);box(-20,-14,40,36,9,h,ink,4);line('M-11 -9V17M11 -9V17',shade,3);
+      edge('M-26 -12L0 -25L26 -12Z',stem);box(-23,19,46,9,4,stem,ink,3);glint(0,4,12);break;
+    case 22:
+      edge('M-28 -28L-9 -19H9L28 -28Q37 19 0 30Q-36 19 -28 -28Z');
+      pair(()=>{disc(12,-5,12,white,ink,3);disc(10,-4,6,ink);glint(8,-6,2)});poly([-6,6,6,6,0,16],gold,ink,2);break;
+    case 23:
+      line('M0 -31V20Q-5 36 -16 21',ink,9);line('M0 -31V20Q-5 36 -16 21',gold,4);
+      edge('M-33 6Q-27 -25 0 -25Q26 -25 33 6Q19 -1 15 7Q0 0 -15 7Q-25 0 -33 6Z',coral);
+      edge('M-16 6Q-14 -18 0 -25Q16 -20 16 6Q0 -1 -16 6Z',a,2.4);break;
+    case 24:
+      edge('M0 27Q-42 2 -26 -12Q-28 -26 -12 -22Q-2 -37 11 -23Q24 -28 26 -13Q44 -1 0 27Z');
+      line('M0 20L-18 -14M0 20L-5 -21M0 20L11 -19M0 20L22 -7','#ba5572',3);petalGem(0,14,12,snow);break;
+    case 25:
+      cast(0,0,1,1,.76);disc(0,-16,15,null,ink,12);disc(0,-16,15,null,gold,7);edge('M-5 -4H5V12H15V21H5V32H-5Z',h);back();
+      leafArt(-14,-14,21,-.5);break;
+    case 26:
+      pair(()=>{box(9,-12,18,40,7,g,ink,3);poly([9,17,28,17,19,36],gold,ink,2)});
+      box(-17,-28,34,48,10,shade,ink,4);outfitStar(0,-5,15,h);break;
+    case 27:
+      for(let j=-1;j<2;j++)line('M'+j*8+' -13v31',snow,2.5);
+      pair(()=>{line('M1 22Q29 19 21 -10L14 -24L24 -28',ink,12);line('M0 22Q29 19 21 -10L14 -24L24 -28',a,6)});
+      box(-19,-18,38,7,3,h,ink,2);petalGem(0,21,8,gold);break;
+    case 28:
+      edge('M-29 -29L-9 -17H9L29 -29L27 10Q0 42 -27 10Z',shade);
+      pair(()=>{poly([12,-16,22,-21,20,-11],a);line('M6 2Q12 -4 19 1',a,4);line('M18 10L33 8M18 14L32 18',snow,2)});disc(0,8,4,coral);break;
+    case 29:
+      edge('M-23 21L-32 -19L-15 -4L0 -30L15 -4L32 -19L23 21Z',h);
+      box(-25,13,50,13,5,a,ink,3);poly([0,-11,10,0,0,12,-10,0],'#0ad6b0',ink,2);glint(-1,-6,6);break;
+  }
+}
+
+
 const gearsIn=mask=>gearList.map((_,i)=>i).filter(i=>mask&(1<<i));
 const statCache=new Map();
 function fitted(id,mask=data.kits[id],pal=data.pals[id]){
   if(!mask&&pal<0)return roster[id];
-  const key=((pal+1)*roster.length+id)*256+mask;
+  const key=((pal+1)*roster.length+id)*1073741824+mask;
   if(!statCache.has(key)){
     const a={...roster[id]},all=gearsIn(mask);
     statKeys.forEach((s,j)=>{a[s]=round(10*all.reduce((n,i)=>n+gearList[i].delta[j],a[s]))/10});
@@ -917,6 +1285,7 @@ function fitted(id,mask=data.kits[id],pal=data.pals[id]){
         a[s]=pal===9?peak[j]:j>=3?max(peak[j],value):min(peak[j],value)
       })
     }
+    if(mask>255){a.walk=min(3.4,a.walk);a.run=clamp(a.run,a.walk,6.6);a.endurance=min(11,a.endurance);a.sight=max(.5,a.sight);a.refill=max(1.5,a.refill)}
     statCache.set(key,a)
   }
   return statCache.get(key)
@@ -1027,14 +1396,8 @@ function drawPower(x,y){
 
 // Садовые друзья. Рисунок головы кэшируется, лапки, листья, крылья и хвост двигаются отдельно.
 // Общий для примерочной и игры рисунок головного убора. Опорная точка над глазами.
-const hats=[];
-function headpiece(i,x,y,s,tilt=0){
-  if(!i)return;
-  if(!hats[i])hats[i]=sprite(-98,-107,196,144,()=>hatArt(i),1.6);
-  cast(x,y,s,s,tilt);hats[i]();back()
-}
-function hatArt(i){
-  const [b,l,d,t,q]=dressTints[i],silk=vert(-68,70,l,b,d),golden=vert(-68,68,'#fffed4','#ffcb39','#df6011');
+function hatArt(i,p){
+  const [b,l,d,t,q]=p,silk=vert(-68,70,l,b,d),golden=vert(-68,68,"#fffed4","#ffcb39","#df6011");
   function pair(fn){for(let sign of [-1,1]){cast(0,0,sign,1);fn();back()}}
   function band(){
     path('M-65 -20Q0 -38 65 -20L64 -4Q0 -17 -64 -4Z',silk,ink,4);
@@ -1384,7 +1747,7 @@ function rareEyes(id,p,t,joy){
   back()
 }
 function rareFriend(id,x,y,h,t,walk,face,magic,running,look){
-  const k=h/248,bob=sin(3*t),f=walk*sin(t*(running?21:13)),p=dressTints[look]||rareTints[id-5];
+  const k=h/248,bob=sin(3*t),f=walk*sin(t*(running?21:13)),suit=design(id,look),p=suit?.p||rareTints[id-5];
   const [b,l,d,trim,q]=p,slot=id+(look===data.looks[id]?0:roster.length);
   if(friendSprites[slot]?.look!==look)friendSprites[slot]={look,face:sprite(-106,-110,212,180,()=>rareFace(id,p),1.7)};
   const fly=id===6||id===10;
@@ -1424,6 +1787,7 @@ function rareFriend(id,x,y,h,t,walk,face,magic,running,look){
     const s='M0 0Q-16 31 1 '+(n%2?54:64);
     line(s,ink,15);line(s,n%2?trim:l,9);glint(0,n%2?53:63,5);back()
   }
+  if(suit)modelSuit(suit,t,f,magic);else{
   twin(()=>{
     cast(31,-29,1,1,-.65-magic*.9+f*.42);
     oval(0,12,12,21,b,ink,3);disc(0,27,11,l,ink,3);back()
@@ -1451,6 +1815,7 @@ function rareFriend(id,x,y,h,t,walk,face,magic,running,look){
       path('M-23 -9L0 5L23 -9V-3L0 13L-23 -3Z',b,ink,2.4);
       disc(0,6,5,gold,ink,2);back()
     }
+  }
   }
   cast(0,-84+(id===10?3:0),1,1,sin(t*2.7)*.045+f*.045);
   if(id===15||id===18){
@@ -1481,9 +1846,9 @@ function rareFriend(id,x,y,h,t,walk,face,magic,running,look){
   if(id===10){
     cast(0,-90+bob*3,1,.31,.06);disc(0,0,42,null,q,7);back()
   }
-  friendSprites[slot].face();rareEyes(id,p,t,magic>.6);
-  if(look)headpiece(look,0,id===8?-31:id===11?-28:-23,id===8?1.07:.9,bob*.032);
-  else if(id===5)leafArt(-53,-52,36,-.35+.14*bob);
+  friendSprites[slot].face();
+  if(suit){styleFace(suit,t,magic>.6);wearHat(suit,t)}
+  else{rareEyes(id,p,t,magic>.6);if(id===5)leafArt(-53,-52,36,-.35+.14*bob)}
   if(look||id>=10)glint(-48,-34,5+3*sin(t*3),q);
   back();back();
   if(look||id>=10)for(let n=0;n<3;n++){
@@ -1495,13 +1860,13 @@ function rareFriend(id,x,y,h,t,walk,face,magic,running,look){
 function gardenFriend(id,x,y,h,t,walk=0,face=1,magic=0,running=false,look=data.looks[id]){
   if(id>=5){rareFriend(id,x,y,h,t,walk,face,magic,running,look);return}
   if(id===0){druz(x,y,h,t,walk,face,magic,look);return}
-  const p=dressTints[look];
+  const suit=design(id,look),p=suit?.p;
   let col=p?{accent:p[1],dark:p[2]}:roster[id],k=h/248,f=sin(t*(running?20:13)),swing=f*walk,bob=sin(t*3);
   // Для портрета и примерки нужны две расцветки одновременно.
   const slot=id+(look===data.looks[id]?0:roster.length);
   if(friendSprites[slot]?.look!==look)friendSprites[slot]={
     look,face:sprite(-103,-100,206,173,()=>friendFace(id,p),1.9),
-    coat:sprite(-60,-62,120,87,()=>friendCoat(id,p),1.7)
+    coat:suit?null:sprite(-60,-62,120,87,()=>friendCoat(id,p),1.7)
   };
   const a=friendSprites[slot];
   cast(x,y,face*k,k);
@@ -1530,6 +1895,7 @@ function gardenFriend(id,x,y,h,t,walk=0,face=1,magic=0,running=false,look=data.l
     path('M9 10Q52 -84 102 -76Q119 -14 73 -1Q99 49 48 43Q19 38 9 10',grad(16,0,99,-48,p?p[2]:'#5160c9',p?p[0]:'#62f9ed',p?p[4]:'#fffad1'),ink,5);
     line('M10 10L73 -1M73 -1L91 -54L30 2M42 11L63 28',p?p[2]:'#2b83b9',3);glint(69,-27,9);disc(54,22,6,white);back()
   }
+  if(suit)modelSuit(suit,t,swing,magic);else{
   for(let d of [-1,1]){
     cast(31*d,-33,d,1,-d*(.66+magic*.72)+swing*.52);
     oval(0,12,11,19,col.dark,ink,3.5);
@@ -1537,7 +1903,7 @@ function gardenFriend(id,x,y,h,t,walk=0,face=1,magic=0,running=false,look=data.l
     oval(0,30,12,11,col.accent,ink,3.5);
     if(id===1&&d===1)icon('heart',0,30,.54,'#ff92b0');back()
   }
-  a.coat();
+  a.coat();}
   cast(0,-94+(id===1?7:id===3?6:0),1,1,sin(t*2.7)*.055+swing*.045);
   if(id===1&&(!p||look<8)){
     leafArt(0,-65,61,-.94+.14*bob);leafArt(-3,-61,64,.58+.18*bob,'#d3ff6a');
@@ -1551,9 +1917,10 @@ function gardenFriend(id,x,y,h,t,walk=0,face=1,magic=0,running=false,look=data.l
       disc(47,-89,9,'#ffdf59',ink,3);glint(46,-90,6);back()
     }
   }else if(id===4&&!p){leafArt(6,-67,44,.69+bob*.15)}
-  a.face();friendlyEyes(id,t,magic>.6);
+  a.face();
+  if(!suit)friendlyEyes(id,t,magic>.6);
   if(p){
-    headpiece(look,0,id===2?-29:id===4?-33:-24,id===2?.86:.95,sin(t*3.1)*.025);
+    styleFace(suit,t,magic>.6);wearHat(suit,t);
     glint(-47,-41,5+3*sin(t*4),p[4])
   }
   back();back();
@@ -2578,7 +2945,7 @@ function seal(s){
   return [15,10,5,0].map(k=>base32[(n>>k)&31]).join('')
 }
 // Для старых кодов воспроизводим исходную запись, чтобы проверить её до переноса.
-function encode(p,version=11){
+function encode(p,version=p.bag>255||p.wardrobeGift?12:11){
   const legacy=version===2||version===true;
   let bits='';
   function put(n,k){bits+=n.toString(2).padStart(k,'0')}
@@ -2589,11 +2956,11 @@ function encode(p,version=11){
   put(r.bells,2);put(r.thaw,7);put(r.loot,6);put(r.cool,3);put(r.shield,3);put(r.boost,3);put(r.stun,3);
   if(!legacy){put(p.coins,20);put(p.owned,version>=11?roster.length:version>=9?13:version>=5?12:5);put(p.who,version>=11?5:version>=5?4:3);put(r.energy,8);put(r.skill,6)}
   if(version>=4){
-    put(p.bag,8);if(version>=6)put(r.part,2);
+    put(p.bag,version>=12?30:8);if(version>=12)put(+!!p.wardrobeGift,1);if(version>=6)put(r.part,2);
     for(let i=0;i<(version>=11?roster.length:version>=9?13:version===4?5:12);i++){
       if(version>=5&&!(p.owned&(1<<i)))continue;
       if(i)put(p.looks[i],5);
-      put(p.bought[i],10);put(p.kits[i],8);
+      put(p.bought[i],10);put(p.kits[i],version>=12?30:8);
       if(version>=6){
         const list=p.floors[i];
         put(+!!p.kept[i],1);if(p.kept[i])put(p.kept[i],10);
@@ -2642,8 +3009,8 @@ function encode(p,version=11){
 function decode(code){
   if(typeof code!=='string'||code.length>5200)return null;
   let s=code.toUpperCase().replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[LI]/g,'1');
-  const version=s.startsWith('D11')?11:s.startsWith('D10')?10:Number(s[1]),legacy=version===2;
-  if(!/^D(?:11|10|[23456789])/.test(s)||s.slice(-4)!==seal(s.slice(0,-4)))return null;
+  const version=s.startsWith('D12')?12:s.startsWith('D11')?11:s.startsWith('D10')?10:Number(s[1]),legacy=version===2;
+  if(!/^D(?:12|11|10|[23456789])/.test(s)||s.slice(-4)!==seal(s.slice(0,-4)))return null;
   let bits='';
   for(let a of s.slice(version>=10?3:2,-4)){let i=base32.indexOf(a);if(i<0)return null;bits+=i.toString(2).padStart(5,'0')}
   function get(k){let part=bits.slice(0,k);bits=bits.slice(k);return part.length===k?parseInt(part,2):NaN}
@@ -2658,12 +3025,12 @@ function decode(code){
     p.coins=get(20);p.owned=get(version>=11?roster.length:version>=9?13:version>=5?12:5);p.who=get(version>=11?5:version>=5?4:3);r.energy=get(8);r.skill=get(6);
     if(!Number.isInteger(p.coins)||!(p.owned&1)||!roster[p.who]||!(p.owned&(1<<p.who)))return null;
     if(version>=4){
-      p.bag=get(8);if(!(p.bag&1))return null;
+      p.bag=get(version>=12?30:8);if(version>=12)p.wardrobeGift=get(1);if(!(p.bag&1))return null;
       if(version>=6){r.part=get(2);if(r.part>2)return null}
       for(let i=0;i<(version>=11?roster.length:version>=9?13:version===4?5:12);i++){
         if(version>=5&&!(p.owned&(1<<i)))continue;
         if(i)p.looks[i]=get(5);
-        p.bought[i]=get(10);p.kits[i]=get(8);
+        p.bought[i]=get(10);p.kits[i]=get(version>=12?30:8);
         if(version>=6){
           if(get(1))p.kept[i]=get(10);
           if(get(1)){
@@ -2787,6 +3154,7 @@ function decode(code){
       }
     }
   }
+  grantGear(p,p.crowns?LAST:p.top-1);
   return p
 }
 function snapshot(){
@@ -3210,12 +3578,15 @@ function offerPhone(){
 }
 function makePhoneID(){return 'phone-'+asHex(crypto.getRandomValues(new Uint8Array(16)))}
 function registerPhone(login,check){
-  const key=phoneKey(login),value=JSON.stringify({id:phoneEntry.id,check});
+  const key=phoneKey(login),value=JSON.stringify({id:phoneEntry.id,check,sinceWardrobe:true});
   if(readLocal(key)!==null)throw Object.assign(Error('exists'),{status:409});
   if(!putLocal(key,value)||readLocal(key)!==value)throw Error('storage');
   return phoneAccount(login)
 }
-function phoneLogin(login,entry,game=null){
+async function phoneLogin(login,entry,game=null){
+  // A single, pre-existing local profile receives its wardrobe gift after authentication.
+  const key='druzi.gift.wardrobe.'+entry.id;
+  const gift=!entry.sinceWardrobe&&!readLocal(key)&&asHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('druzi-wardrobe-2026/'+login)))==='f1ac8e2fcd4b4a4d6581a59d5a1442e1c8aeea91ffcd863dd8946658e88c411a';
   profile={login,id:entry.id,phone:true,mark:'druzi.ack.'+entry.id};
   putLocal('druzi.nick',login);
   storeKeys[0]=saveKey+'.'+entry.id+'.a';storeKeys[1]=saveKey+'.'+entry.id+'.b';
@@ -3226,6 +3597,16 @@ function phoneLogin(login,entry,game=null){
     const value=packProgress();
     if(writeCache(value)){writeCache(value);rememberImport()}
   }
+  let awarded=false;
+  if(gift&&autoOK&&!saveFault&&!data.wardrobeGift){
+    const was=data.coins,started=data.started;
+    data.coins=min(1048575,was+4000);data.started=true;data.wardrobeGift=1;
+    const packet=packProgress();
+    if(writeCache(packet)){
+      putLocal(key,'1');writeCache(packet);awarded=true
+    }else{data.coins=was;data.started=started;data.wardrobeGift=0}
+  }
+  if(awarded)return saveChoice('Подарок для тебя!', 'В твоём кошельке теперь '+data.coins+' монет. Добавлено 4 000 монет на новые образы и предметы.','Ура!','',()=>enterGame(data,false));
   enterGame(data,false)
 }
 async function setPhonePassword(proof){
@@ -3236,11 +3617,11 @@ async function setPhonePassword(proof){
   if(proof!==firstProof)return gateError('Пароли не совпадают. Повтори новый пароль.');
   const {login,session}=recovery,entry=phoneAccount(login);
   if(!entry||entry.id!==phoneEntry.id||entry.check!==phoneEntry.check)return gateError('Войди заново. Профиль изменился.');
-  if(!putLocal(phoneKey(login),JSON.stringify({id:entry.id,check:proof})))return gateError('Не удалось сохранить пароль.');
+  if(!putLocal(phoneKey(login),JSON.stringify({...entry,check:proof})))return gateError('Не удалось сохранить пароль.');
   phoneEntry=phoneAccount(login);
   firstProof='';secretField.value='';recovery=null;
   if(session)return closeSettingsGate('Пароль изменён.');
-  phoneLogin(login,phoneEntry)
+  await phoneLogin(login,phoneEntry)
 }
 door.onsubmit=async e=>{
   e.preventDefault();
@@ -3270,7 +3651,7 @@ door.onsubmit=async e=>{
     if(phoneMode){
       if(create)phoneEntry=registerPhone(login,proof);
       if(!phoneEntry||proof!==phoneEntry.check)return gateError('Пароль не подошёл. Попробуй ещё раз.');
-      firstProof='';return phoneLogin(login,phoneEntry,importing?foundOld:null)
+      firstProof='';return await phoneLogin(login,phoneEntry,importing?foundOld:null)
     }
     const initial=importing&&create?JSON.stringify({code:encode(foundOld),scene:foundOld.scene||null}):null;
     const result=await requestProfile('enter',{login,proof,create,initial});
@@ -3936,12 +4317,13 @@ function finishDuo(reason,send=true){
   const prize=won?stagePay(level)+gemCount(level)*crystalPay(solo.who)+15+(bonus.done?5:0):0;
   active=false;release();data=solo;duo=null;pet=data.pet;latest=synced?ch:null;
   mode='menu';hero=null;cavern=null;
+  const gift=won?grantGear(data,level):-1;
   if(won){
     data.started=true;earn(prize);
     dailyEvent('gem',gemCount(level),true);if(bonus.done)dailyEvent('star');dailyEvent('exit');storeBoth();sfx('win')
   }
   openClub();
-  netNote=won?'Победа вдвоём! +'+prize+' монет.':reason==='loss'?'Забег окончен. Попробуйте ещё раз!':reason==='break'?'Связь прервалась.':'Игра вдвоём завершена.';
+  netNote=won?'Победа вдвоём! +'+prize+' монет.'+(gift>=0?' Награда • '+gearList[gift].name:''):reason==='loss'?'Забег окончен. Попробуйте ещё раз!':reason==='break'?'Связь прервалась.':'Игра вдвоём завершена.';
   clubUI()
 }
 function syncDuo(){
@@ -4051,11 +4433,11 @@ function ask(title,body,ok,action){
 }
 function resetGame(){
   const {season,fest,crowns,owned,who,coins,bought,kits,bag,petBag,petGems,day,team,player,seats,packs}=data,looks=data.looks.map((i,id)=>skinPrice(i,id)?i:0);
-  active=false;data={...blank(),season,fest,crowns,owned,who,coins,bought,kits,bag,petBag,petGems,day,team,player,seats,packs,looks,run:blankRun(1,who,0),started:true};pet=-1;recovered=false;
+  active=false;data={...blank(),wardrobeGift:data.wardrobeGift,season,fest,crowns,owned,who,coins,bought,kits,bag,petBag,petGems,day,team,player,seats,packs,looks,run:blankRun(1,who,0),started:true};pet=-1;recovered=false;
   loadRun(false);storeBoth()
 }
 function newGame(){
-  if(data.started||saveFault)ask('Новая игра?',['Начнёшь с первого этажа без звёзд.','Награды за этажи соберёшь заново.','Герои, покупки, вещи и монеты останутся.'],'Начать заново',resetGame);
+  if(data.started||saveFault)ask('Новая игра?',['Начнёшь с первого этажа без звёзд.','Скины за этажи соберёшь заново.','Герои, покупки, вещи и монеты останутся.'],'Начать заново',resetGame);
   else resetGame()
 }
 function toMenu(){
@@ -4148,6 +4530,7 @@ function complete(){
   if(wasHard)data.hardTop=max(data.hardTop,next);
   if(data.runTop)data.runTop=max(data.runTop,next);
   data.top=max(old,next);
+  const gearGift=grantGear(data,level);
   const id=data.who,list=data.floors[id],mixed=data.run.part===2;
   const counted=!mixed&&!list.includes(level)&&list.length<36;
   const candidate=dressAt.indexOf(list.length+1);
@@ -4161,7 +4544,7 @@ function complete(){
   if(!mixed&&!data.run.petSwap&&steps&&steps.length<3&&!steps.includes(level)){
     steps.push(level);if(steps.length===3)newCoat=pet
   }
-  win={level,next,last,first,wasHard,pay,earned,reward,id,mixed,counted,dailyPay,total:list.length,personal,newCoat,friend:friend>=0?friend:personal};
+  win={gearGift,level,next,last,first,wasHard,pay,earned,reward,id,mixed,counted,dailyPay,total:list.length,personal,newCoat,friend:friend>=0?friend:personal};
   finishTime=clock;
   if(last){
     data.crowns|=1<<wasHard;data.hard=1;data.runTop=1;active=false;data.scene=null;data.run=blankRun(1)
@@ -4254,7 +4637,8 @@ function wardrobe(tab=0){
   wardOrigin=mode;wardTab=tab;wardReady=0;
   pickWardHero(mode==='shop'&&(owned(shopIndex)||tab===0)?shopIndex:data.who);
   if(mode==='won'){
-    if(win.reward>=0){pickWardHero(win.id);trial=win.reward;wardPage=0}
+    if(win.gearGift>=0&&tab===1){wardTab=1;trialGear=win.gearGift}
+    else if(win.reward>=0){pickWardHero(win.id);trial=win.reward;wardPage=0}
     else if(win.newCoat>=0){wardTab=2;tryPet(win.newCoat);trialCoat=1}
     else if(win.friend>=0){wardTab=2;tryPet(win.friend)}
   }
@@ -4274,12 +4658,12 @@ function wardStep(direction){
 function wardInfo(){
   if(wardTab===2)return petInfo();
   const id=wardHero,mask=data.kits[id],gear=wardTab===1,skin=wardTab===0,bit=1<<trialGear;
-  const name=skin?(trial?outfitNames[trial]:id===0?'Изумруд':'Обычный образ'):gearList[trialGear].name;
+  const name=skin?skinName(id,trial):gearList[trialGear].name;
   const price=skin?skinPrice(trial,id):gear?gearList[trialGear].price:0;
   const have=skin?hasSkin(data,id,trial):!!(data.bag&bit);
   const equipped=skin?data.looks[id]===trial:!!(mask&bit);
   const full=gear&&!equipped&&gearsIn(mask).length>=2;
-  const floor=dressAt[trial];
+  const floor=gear?gearList[trialGear].at:dressAt[trial];
   const blockedHero=wardTab!==2&&!owned(id);
   const enough=have||price>0&&data.coins>=price;
   let hint=skin?(have?(equipped?'Этот образ уже надет':price?'Куплено для героя':'Личная награда • '+roster[id].name):price?'Покупка для героя • '+roster[id].name:roster[id].name+' • разных этажей '+data.floors[id].length+' из '+floor):
@@ -4287,7 +4671,7 @@ function wardInfo(){
   let action=gear&&equipped?'Снять предмет':equipped?(id===data.who||wardTab===2?'Готово':'Выбрать героя'):gear?'Взять с собой':skin?'Надеть':'Выбрать';
   if(!have)action=price?enough?'Купить за '+price+' мон.':price+' мон. • Ещё нужно '+(price-data.coins):skin?'Осталось пройти • '+(floor-data.floors[id].length):'Награда за этаж '+floor;
   if(data.run.part===1&&wardTab!==2&&id!==data.who&&have&&!full)hint='Смена героя • этаж не зачтётся для скина';
-  if(full)action='Сними вещь с галочкой';
+  if(full&&(!gear||price||have))action='Сними вещь с галочкой';
   if(blockedHero)action='Открыть героя в магазине';
   return {id,name,price,have,equipped,full,blockedHero,action,hint,enabled:blockedHero||!full&&enough}
 }
@@ -5428,7 +5812,8 @@ const gearCache=[];
 function gearIcon(i,x,y,s=1){
   if(!gearCache[i])gearCache[i]=sprite(-40,-39,80,78,()=>{
     const a=gearList[i].color,g=vert(-28,55,white,a,'#3577bf'),honey=vert(-22,49,'#fff78e','#ffa62c','#ce4f21');
-    if(i<2){
+    if(i>=8)relic(i,a,g,honey);
+    else if(i<2){
       if(i)for(let k=0;k<3;k++){
         cast(-22,4-k*8,.75,1,-.6);
         path('M7 -2L-15 -4L6 8',honey,ink,2.4);back()
@@ -5484,13 +5869,68 @@ function marketBar(w,h,wide,ward){
   circleButton(edge,y,'close',()=>show(ward?wardOrigin:shopOrigin),27);
   line('M'+(-w/2+35)+' '+(y+40)+'h'+(w-70),'#6fb9bc4f',2)
 }
+let runwayRun=false;
+function runwayStep(d){
+  wardBrowse((trial+d+21)%21);wardPage=+(trial>10)
+}
+function runwayCard(x,y,state){
+  const id=state.id,k=design(id,trial),a=roster[id],tint=k?.p[1]||a.accent;
+  const u=x-115,v=x+111,t=clock-shopBounce,bounce=t<.42?sin(t/.42*pi):0;
+  const zoom=()=>{runwayRun=false;shopBounce=clock;show('fitting')};
+  light(u,y-38,148,tint+'70');
+  oval(u,y+53,95,13,'#09223b',tint,2.4);oval(u,y+52,82,9,k?.p[2]||a.dark);
+  gardenFriend(id,u,y+51-7*bounce,id?211:195,clock,.12+bounce*.6,1,bounce,false,trial);
+  for(let n=0;n<6;n++)glint(u+(n%2?1:-1)*(94+3*sin(n)),y-126+n*30,4+3*sin(clock*3+n),n%3?tint:gold);
+  hit(u,y-34,215,253,zoom);
+  text(a.name,u,y+85,28,tint,ink,4,900,'center',206);
+  box(v-109,y-154,218,250,22,'#08283faf','#589ca8',2);
+  text(trial?'Образ '+trial+' из 20':'Любимый образ',v,y-129,21,gold,'',0,800,'center',202);
+  const title=k?.fabric||'Обычный костюм';
+  if(title.length>16){
+    const split=title.indexOf(' ',Math.floor(title.length*.34));
+    text(title.slice(0,split),v,y-100,19,white,'',0,800,'center',201);
+    text(title.slice(split+1),v,y-78,19,white,'',0,800,'center',201)
+  }else text(title,v,y-89,20,white,'',0,800,'center',201);
+  box(v-91,y-64,182,2,1,'#4e8c9b88');
+  text('Личные этажи',v,y-39,19,'#cdedfa');
+  text(data.floors[id].length+' / 36',v,y-10,23,mint);
+  button(v,y+50,190,57,'Рассмотреть',zoom,false);
+  rosterRow(id,x,y+147,true)
+}
+function fitting(){
+  const wide=W-padL-padR>(H-padT-padB)*1.25,w=wide?850:480,h=wide?472:756;
+  const id=wardHero,a=roster[id],k=design(id,trial),tint=k?.p[1]||a.accent;
+  const u=wide?-187:0,v=wide?209:0,y=wide?172:96;
+  const t=clock-shopBounce,b=t<.48?sin(t/.48*pi):0;
+  modal(w,h,()=>{
+    light(u,y-162,wide?209:222,tint+'99',1.18);
+    for(let i=0;i<20;i++){
+      const phase=i*2.39+clock*.12;
+      glint(u+(142+44*sin(i+clock))*cos(phase),y-159+161*sin(phase),5+3*sin(i+3*clock),i%4?tint:gold)
+    }
+    oval(u,y+4,157,24,'#0b1c39',tint,3);
+    oval(u,y+4,140,17,k?.p[2]||a.dark);
+    oval(u,y+3,124,11,'#02182d88');
+    gardenFriend(id,u,y-13*b,id?365:338,clock,runwayRun?1:.08,1,b,runwayRun,trial);
+    hit(u,y-126,280,315,()=>{shopBounce=clock});
+    arrows(y-133,189,()=>runwayStep(-1),()=>runwayStep(1),u);
+    text(a.name+'  •  '+(trial?trial+' / 20':'Обычный'),v,wide?-139:-318,25,tint,ink,4,900,'center',302);
+    text(skinName(id,trial),v,wide?-72:167,35,white,ink,4,900,'center',wide?352:422);
+    text(k?.fabric||'Обычный костюм',v,wide?-24:208,23,'#d0ecf7','',0,800,'center',340);
+    button(v,wide?60:266,287,59,runwayRun?'Остановиться':'Пробежаться',()=>{runwayRun=!runwayRun},false);
+    button(v,wide?150:339,287,56,'В гардероб',()=>show('ward'));
+    circleButton(w/2-49,49-h/2,'close',()=>show('ward'),29)
+  })
+}
+
 function wardPreview(x,y,state){
-  const id=state.id,base=data.kits[id],gear=wardTab===1,skin=wardTab===0;
+  if(wardTab===0)return runwayCard(x,y,state);
+  const id=state.id,base=data.kits[id],gear=wardTab===1;
   const next=gear&&!state.full&&!state.equipped?base|(1<<trialGear):base;
   const pets=wardTab===2,preview=pets?trialPet:data.pals[id],spirit=preview===9;
   const a=fitted(id,next,preview),old=fitted(id,gear&&state.equipped?base^(1<<trialGear):base);
-  const look=skin?trial:data.looks[id],t=clock-shopBounce,heroX=x-124;
-  const tint=dressTints[look]?.[1]||a.accent;
+  const look=data.looks[id],t=clock-shopBounce,heroX=x-124;
+  const tint=design(id,look)?.p[1]||a.accent;
   light(heroX,y-34,133,tint+'70');
   oval(heroX,y+58,89,13,'#09223b',tint,2.4);oval(heroX,y+57,76,9,a.dark);
   const bounce=t<.42?sin(t/.42*pi):0;
@@ -5508,7 +5948,7 @@ function wardPreview(x,y,state){
   text(pets?a.name:changed?(state.equipped?'Без вещи → сейчас':'Сейчас → с вещью'):'Характеристики',u+117,y-132,20,gold,'',0,800,'center',214);
   const labels=['Ходьба','Бег','Силы','Отдых','Заметят'],units=['кл/с','кл/с','с','с','кл.'];
   for(let i=0;i<5;i++){
-    const v=y-98+i*33,k=statKeys[i],diff=a[k]-old[k];
+    const v=y-101+i*32,k=statKeys[i],diff=a[k]-old[k];
     if(i%2===0)box(u+4,v-15,227,31,9,'#27637a60');
     text(labels[i],u+11,v,19,white,'',0,750,'left',84);
     const color=spirit?gold:!diff?'#e1faff':diff*(i>=3?-1:1)>0?'#84ffbd':'#ffa6a1';
@@ -5520,14 +5960,26 @@ function wardPreview(x,y,state){
     if(data.run.part===1&&id!==data.who)sub='Смена героя • без зачёта';
     text(label,u+117,y+61,17,mint,'',0,800,'center',215);
     text(sub,u+117,y+81,16,'#a4dbe3','',0,700,'center',215)
-  }else if(skin){
-    text('Личные этажи • '+data.floors[id].length+' / 36',u+117,y+61,18,mint,'',0,850,'center',216);
-    text('Пройди без смены героя',u+117,y+82,16,'#c7e9f5','',0,700,'center',215)
   }else{
-    text(noise(id)?'При беге заметят на 0,6 кл.':'Бег бесшумный',u+117,y+62,16,'#a4dbe3','',0,700,'center',215);
-    text(noise(id)?'дальше, чем при ходьбе':'Скрытность '+stealth(a)+' из 5',u+117,y+81,16,'#a4dbe3','',0,700,'center',215)
+    const worn=gearsIn(data.kits[id]);
+    text('Надето',u+12,y+59,17,mint,'',0,800,'left');text(worn.length+' из 2',u+12,y+79,17,white,'',0,800,'left');
+    for(let i=0;i<2;i++){
+      const n=worn[i],sx=u+122+i*73,sy=y+69;
+      box(sx-30,sy-27,60,54,14,'#08263b',n==null?'#528ba2':mint,2);
+      if(n==null)text('+',sx,sy,26,'#80a4b7');else{gearIcon(n,sx,sy,.73);hit(sx,sy,62,54,()=>wardBrowse(n))}
+    }
   }
   rosterRow(id,x,y+147,true)
+}
+const thumbnails=new Map();
+function paperDoll(id,n,x,y,ready){
+  const key=id*32+n;
+  if(!thumbnails.has(key)){
+    if(thumbnails.size>=40)thumbnails.delete(thumbnails.keys().next().value);
+    thumbnails.set(key,sprite(-50,-84,100,92,()=>gardenFriend(id,0,0,id?84:77,1.67,0,1,0,false,n),1.85))
+  }
+  const k=ready?.79:.62;
+  cast(x,y+(ready?31:13),k);thumbnails.get(key)();back()
 }
 function wardTile(x,y,w,h,active,color,mark,price,draw,fn){
   if(active)light(x,y,w*.74,color+'5c');
@@ -5560,29 +6012,13 @@ function wardCatalog(x,y,state){
     (wardPage?coinSkins:floorSkins).forEach((n,j)=>{
       const u=x+(j%5-2)*88,v=y-92+87*Math.floor(j/5),ready=hasSkin(data,id,n),cost=ready?0:skinPrice(n,id);
       const mark=data.looks[id]===n?2:!ready&&!cost?1:0;
-      wardTile(u,v,79,77,n===trial,dressTints[n][1],mark,cost,()=>{
-        const yy=v+(ready?11:3);
-        headpiece(n,u,yy,ready?.407:.378,trial===n?sin(clock*2.7)*.07:0);
+      wardTile(u,v,79,77,n===trial,design(id,n).p[1],mark,cost,()=>{
+        paperDoll(id,n,u,v,ready);
         if(!ready&&!cost)text(data.floors[id].length+' / '+dressAt[n],u,v+25,16,white,ink,2,850)
       },()=>wardBrowse(n))
     })
   }else if(wardTab===1){
-    const worn=gearsIn(data.kits[id]);
-    text('Надето '+worn.length+' из 2',x-214,y-174,23,gold,'',0,850,'left');
-    text('Одна покупка для всех',x-214,y-146,18,mint,'',0,700,'left',233);
-    for(let i=0;i<2;i++){
-      const n=worn[i],u=x+91+i*81,v=y-162;
-      box(u-31,v-30,62,60,17,'#08263b',n==null?'#528ba2':mint,2);
-      if(n==null)text('+',u,v,29,'#80a4b7');
-      else{gearIcon(n,u,v,.85);hit(u,v,67,65,()=>wardBrowse(n))}
-    }
-    for(let n=0;n<gearList.length;n++){
-      const a=gearList[n],u=x+(n%4-1.5)*109,v=y-89+85*Math.floor(n/4);
-      const cost=data.bag&(1<<n)?0:a.price;
-      wardTile(u,v,98,74,n===trialGear,a.color,data.kits[id]&(1<<n)?2:0,cost,()=>{
-        gearIcon(n,u,v-(cost?10:0)+(n===trialGear?2*sin(clock*3):0),cost?.73:1)
-      },()=>wardBrowse(n))
-    }
+    gearShelf(x,y,id)
   }else{petShelf(x,y,state);return}
   text(name,x,y+58,28,white,ink,3.8,900,'center',420);
   text(wardUntil>clock?wardMessage:hint,x,y+92,20,wardUntil>clock?gold:mint,'',0,750,'center',432);
@@ -5659,13 +6095,18 @@ function victory(){
   if(win.last)return summit();
   const t=clock-finishTime,prize=win.reward>=0||win.friend>=0||win.newCoat>=0;
   const label=roster[win.id].name+' • '+win.total+' / 36';
-  let description=win.reward>=0?roster[win.id].name+' • «'+outfitNames[win.reward]+'»':win.friend>=0?'Питомец «'+petNames[win.friend]+'»':win.mixed?'Смена героя • без личного зачёта':label+(win.total===36?' • Все скины за этажи!':win.counted?' • +1 этаж':' • Уже зачтён');
+  let description=win.reward>=0?roster[win.id].name+' • «'+skinName(win.id,win.reward)+'»':win.friend>=0?'Питомец «'+petNames[win.friend]+'»':win.mixed?'Смена героя • без личного зачёта':label+(win.total===36?' • Все скины за этажи!':win.counted?' • +1 этаж':' • Уже зачтён');
   modal(502,592,()=>{
     text((win.wasHard?'Сложный • этаж ':'Этаж ')+win.level+' пройден!',0,-240,39,gold,ink,5,900,'center',426);
     circleButton(196,-175,'home',toMenu,26);
     light(0,-71,153,'#54ffc476');
     gardenFriend(data.who,0,-9,163,clock,0,1,.4);
     coin(138,-79,19);text('+'+win.pay,191,-80,25,gold,ink,3);
+    if(win.gearGift>=0){
+      const g=win.gearGift;light(-156,-137,51,gearList[g].color+'90');gearIcon(g,-156,-135,1.05);
+      text('Получено',-156,-88,18,mint,ink,3);text(gearList[g].name,-156,-65,18,gold,ink,3,850,'center',144);
+      hit(-156,-104,142,133,()=>wardrobe(1))
+    }
     if(win.dailyPay)text('Задания +'+win.dailyPay,151,-117,20,mint,ink,3,850,'center',148);
     if(win.friend>=0||win.newCoat>=0){
       const k=win.friend>=0?win.friend:win.newCoat;
@@ -5685,7 +6126,7 @@ function victory(){
     text(description,0,prize?129:142,prize?22:23,prize?gold:mint,'',0,800,'center',424);
     if(prize)text(win.reward>=0&&win.friend>=0&&win.friend!==win.personal?'И питомец «'+petNames[win.friend]+'»!':win.mixed?'Без личного зачёта • смена героя':label,0,153,18,mint,'',0,750,'center',411);
     button(0,208,397,68,win.level===36?'За горизонт!':'Дальше',nextFloor);
-    if(prize){
+    if(prize&&win.gearGift<0){
       disc(-155,-122,40,'#0e334c','#ffc75e',2.8);navIcon('looks',-155,-122,1.35);
       text('Примерить',-155,-61,18,white,ink,3);hit(-155,-103,134,124,wardrobe)
     }
@@ -5741,6 +6182,7 @@ function overlays(){
     text('В меню',0,227,22,white);hit(0,226,254,51,toMenu)
   });
   else if(mode==='map')chart();
+  else if(mode==='fitting')fitting();
   else if(mode==='ward')wardrobePanel();
   else if(mode==='stages')stagePicker();
   else if(mode==='won')victory();
@@ -5895,9 +6337,15 @@ window.addEventListener('keydown',e=>{
     else if(mode==='help')show(lastMode);
     else if(mode==='confirm')show(confirmOrigin);
     else if(mode==='shop')show(shopOrigin);
+    else if(mode==='fitting')show('ward');
     else if(mode==='ward')show(wardOrigin);
     else if(mode==='stages'||mode==='lost'||mode==='festival')toMenu();
     else pause()
+  }else if(mode==='fitting'){
+    if(e.code==='ArrowLeft')runwayStep(-1);
+    if(e.code==='ArrowRight')runwayStep(1);
+    if(e.code==='Enter')show('ward');
+    if(e.code==='Space'&&!e.repeat)runwayRun=!runwayRun
   }else if(mode==='ward'){
     if(e.code==='ArrowLeft')wardStep(-1);
     if(e.code==='ArrowRight')wardStep(1);
