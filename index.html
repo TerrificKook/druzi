@@ -5126,7 +5126,7 @@ window.addEventListener('pagehide',()=>{if(lounge)leaveSearch()})
 let challenge=null;
 const trials=[
   ['Классика','Твой обычный забег • до 100 этажей','#94ffd5'],
-  ['Гонки со змейкой','Кристалл удлиняет хвост на клетку','#adf77b'],
+  ['Гонки со змейкой','Одно касание завершает забег','#adf77b'],
   ['На время','Собери кристаллы и добеги до лифта','#ffe381'],
   ['Светлячки','Кристаллы зажигают свет в пещере','#9befff'],
   ['Без царапин','Одно сердечко • без лечения','#ff9ec2']
@@ -5213,7 +5213,7 @@ function prepareTrial(){
     t.snake={x,y,face:1,stun:1.75,trail:Array.from({length:18},(_,i)=>({x:x-i*3,y:y+i*7})),body:[],steps:[{x:hero.x,y:hero.y}],last:{x:hero.x,y:hero.y}};
     shapeSnake(t.snake)
   }
-  t.mark=performance.now();hint(level===1?trials[t.kind][1]:t.kind===1&&level===2?'Змейка отстаёт, пока ты бежишь!':stageTip(),2.6)
+  t.mark=performance.now();hint(level===1?trials[t.kind][1]:t.kind===1&&level===2?'Кристалл удлиняет хвост на клетку':stageTip(),2.6)
 }
 function exitTrial(menu=true){
   const t=challenge;if(!t)return;
@@ -5305,7 +5305,7 @@ function moveSnake(dt,step){
   }
   if(s.stun>0)s.stun=max(0,s.stun-dt);
   else{
-    let travel=step*.92;
+    let travel=step*.86;
     const saveTrail=jump=>{
       if(jump||dist(s.trail[0],s)>6){
         if(jump)s.trail[0].portal=true;
@@ -5322,9 +5322,8 @@ function moveSnake(dt,step){
     }
   }
   shapeSnake(s);
-  if(s.stun<=0&&safe<=0&&!hiddenHero()&&(dist(s,hero)<39||s.body.some(p=>dist(p,hero)<30))){
-    if(defended()){s.stun=1.6;sparkle(s.x,s.y,mint,15)}
-    else{bump(s);if(mode==='play')hint('Змейка отдыхает • беги!',1.5)}
+  if(dist(s,hero)<39||s.body.some(p=>dist(p,hero)<30)){
+    life=0;perfect=false;sfx('bonk');finishTrial(false)
   }
 }
 function drawSnake(){
@@ -6672,12 +6671,12 @@ function update(dt){
   }
   for(let g of items)if(!g.done&&!iceOn(g)&&dist(hero,g)<48){collect(g);persist(true)}
   animateRun(dt);if(mode!=='play')return;
+  if(challenge?.snake){moveSnake(dt,step);if(mode!=='play')return}
   if(dist(hero,lift)<65){
     if(opened()){complete();return}
     if(noteTime<=0)hint(score<items.length?'Сначала собери кристаллы':'Разбуди бутоны силой',1.8)
   }
   moveRunner(dt);
-  if(challenge?.snake){moveSnake(dt,step);if(mode!=='play')return}
   const frameTime=dt;
   for(let m of foes){
     const dt=monsterPace(m,frameTime)*(duo&&!duo.tour?1:1+.04*(data.team-1));
