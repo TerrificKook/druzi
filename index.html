@@ -587,7 +587,7 @@ const newcomers=[
  ['Белочка','Собирательница орехов',2.8,5,5,4,2.4,1080,3,'Припасы','Запас','Прыгает к ближайшей вещи. Нажми «Взять» для подбора.',{kind:'cache',duration:0},'ff8933 fff0b9 8e3625 c44038 fffefe','Шишечка','лесных троп'],
  ['Совушка','Хранительница сумерек',2.5,4.5,6,4,1.4,1280,2,'Обмен местами','Обмен','Меняется местами с ближайшим врагом и усыпляет его.',{kind:'owl',duration:0},'7261b5 fff1cc 3c245e ffa835 ec8eb4','Соня','сумеречного леса'],
  ['Грушенька','Королева компота',2.5,4.2,7,4,1.7,1450,2,'Грушевый компот','Компот','Тратит 3 с сил на лечение. Мало сил? Вернёт их все!',{kind:'nectar',duration:0},'d9be24 fffbaa 977014 58bd72 fffcec','Дюшес','нектара']
-, ['Летучка','Летучая мышь',2.4,6,6,3,1.5,750,3,'Лунный прыжок','На стену','15 с на стенах. Твистеры тебя не видят. Перезарядка 30 с.',{kind:'climb',duration:15},'7996bd e6fff9 122b56 7e88f9 f8fcff','Меренга','полуночи'],
+, ['Летучка','Летучая мышь',2.4,6,6,3,1.5,750,3,'Лунный прыжок','На стену','На стенах невидима 15 с. Прыгай по карте. Снова нажми для спуска. Откат 30 с.',{kind:'climb',duration:15},'7996bd e6fff9 122b56 7e88f9 f8fcff','Меренга','полуночи'],
  ['Лучик','Фонарщик',2.2,3.5,5,6,2.6,15,3,'Световой двойник','Двойник','Копия бежит за кристаллом и отвлекает твистеров на 5 с.',{kind:'glowTwin',duration:5},'ff9d38 ffe97c 633471 47e4ed fffbea','Фитилёк','рассвета']
 ,['Шантильи','Клубничная принцесса',2.8,5.5,6,4,1.6,1200,2,'Ягодный бант','Бант','За 10 с возьми 1 из 3 связанных кристаллов и получи всю связку!',{kind:'berryBow',duration:10},'ff658c ffcace 793455 80f4ce fff5de','Бисквит','марципана'],
  ['Шипучка','Фея лимонада',2.5,4.6,5,4,2.4,450,3,'Пенный полёт','Полёт','6 с лети над твистерами. Каждый вернёт 2 с сил один раз!',{kind:'fizzFlight',duration:6},'42cfed b2ffff 52499c ea5379 fff4ca','Льдыш','лимонада']
@@ -1874,7 +1874,8 @@ function roofAt(p){
 }
 function roofJump(z,q,resume=false){
   if(!q){z.time=skillTime=cd=0;return}
-  z.from=resume?null:{x:hero.x,y:hero.y,start:gameTime,duration:clamp(dist(q,hero)/1440,.31,.74)};
+  const pos=batPose();
+  z.from=resume?null:{x:pos.x,y:pos.y,start:gameTime,duration:min(skillTime,clamp(dist(q,pos)/1440,.31,.82))};
   z.rect=q.rect;z.hold=0;z.goal=null;z.land=null;clickPath=[];guide=[];
   hero.x=z.x=q.x;hero.y=z.y=q.y;
   if(!resume){for(const m of foes){m.angry=0;m.pathTime=0}sparkle(hero.x,hero.y,'#b3dcff',15)}
@@ -1885,10 +1886,32 @@ function batPose(){
   const u=clamp((gameTime-o.start)/o.duration,0,1),k=u*u*(3-2*u);
   return {x:mix(o.x,hero.x,k),y:mix(o.y,hero.y,k)-sin(pi*u)*116}
 }
+// Проходим стыки соседних секций без остановки. Через просвет прыгаем по направлению движения.
+function nextRoof(z,dx,dy,touching){
+  const len=Math.hypot(dx,dy);if(!len)return null;
+  dx/=len;dy/=len;
+  const [x,y,w,h]=z.rect;
+  const aim={x:hero.x+dx*44,y:hero.y+dy*44};
+  let next=null,best=Infinity;
+  for(const rect of walls){
+    if(rect===z.rect)continue;
+    const [u,v,a,b]=rect;
+    if(touching&&(u>x+w||v>y+h||x>u+a||y>v+b))continue;
+    const edge=topOfWall(hero,rect),d=dist(edge,hero);
+    if(touching&&d>36)continue;
+    const probe=topOfWall(aim,rect),vx=probe.x-hero.x,vy=probe.y-hero.y;
+    const ahead=vx*dx+vy*dy,side=abs(vx*dy-vy*dx);
+    if(ahead<1||side>ahead*1.6)continue;
+    const cost=d+side*2;
+    if(cost<best){best=cost;next={...edge,rect}}
+  }
+  return next
+}
 function moveRoof(dt,dx,dy,v,step){
   const z=charm;
   if(z.from){if(gameTime<z.from.start+z.from.duration)return;z.from=null}
-  if(v>.08)z.goal=null;
+  const manual=v>.08;
+  if(manual)z.goal=null;
   else if(z.goal){
     let d=dist(z.goal,hero);
     if(d<2){z.goal=null;return}
@@ -1896,18 +1919,36 @@ function moveRoof(dt,dx,dy,v,step){
   }else{z.hold=0;return}
   dx/=max(1,v);dy/=max(1,v);
   const target={x:hero.x+dx*step,y:hero.y+dy*step};
-  const q=topOfWall(target,z.rect),stuck=dist(q,hero)<step*.22;
+  let q=topOfWall(target,z.rect);
+  if(manual&&dist(q,target)>.01){
+    const seam=nextRoof(z,dx,dy,true);
+    if(seam){
+      const cross=topOfWall(target,seam.rect);
+      if((cross.x-q.x)*dx+(cross.y-q.y)*dy>.01){
+        z.rect=seam.rect;q=cross
+      }
+    }
+  }
+  const stuck=manual&&dist(q,hero)<step*.22*min(1,v);
   hero.x=z.x=q.x;hero.y=z.y=q.y;
   if(!stuck){z.hold=0;return}
-  z.hold+=dt;if(z.hold<.22||skillTime<.8)return;z.hold=0;
-  let next=null,best=Infinity;
-  for(const rect of walls){
-    if(rect===z.rect)continue;
-    const dest=topOfWall(hero,rect),x=dest.x-hero.x,y=dest.y-hero.y,d=Math.hypot(x,y);
-    const dot=(x*dx+y*dy)/(d||1),cost=d*(2-dot);
-    if(dot>.49&&cost<best){next={...dest,rect};best=cost}
-  }
+  z.hold+=dt;if(z.hold<.22)return;z.hold=0;
+  const next=nextRoof(z,dx,dy,false);
   if(next)roofJump(z,next)
+}
+function chooseRoof(p,radius){
+  if(!activeGift('climb'))return false;
+  const q=roofAt(p);
+  if(!q||dist(q,p)>radius)return false;
+  if(q.rect===charm.rect){charm.goal=q;charm.hold=0}
+  else roofJump(charm,q);
+  return true
+}
+function jumpFromMap(u,v){
+  if(mode!=='map'||!activeGift('climb'))return;
+  const jump=chooseRoof({x:u*MW,y:v*MH},MW*.044);
+  mapView();
+  if(jump){persist(true);sfx('warp')}
 }
 function batLanding(finish=false){
   if(landingGrid!==grid){
@@ -1928,7 +1969,7 @@ function batLanding(finish=false){
 function batDown(){
   const p=batLanding(true);
   hero.x=p.x;hero.y=p.y;safe=max(safe,2);portalDelay=1;clickPath=[];trailTime=0;
-  skillTime=0;charm=null;hint('Снова на земле!');sparkle(hero.x,hero.y,'#dbfff9',20)
+  skillTime=0;charm=null;camera(true);hint('Снова на земле!');sparkle(hero.x,hero.y,'#dbfff9',20)
 }
 function twinStep(z,dt){
   if(!z.target&&!z.arrived){
@@ -1975,7 +2016,7 @@ function power(){
       else msg=z.paint.length>1?'Возьми кристалл с бантом!':'Последний вернёт все силы!';
       trailTime=0;break;
     case 'fizzFlight':msg='Лети над твистерами!';break;
-    case 'climb':roofJump(z,roofAt(hero));msg='Веди по стене или коснись другой';break;
+    case 'climb':roofJump(z,roofAt(hero));msg='Коснись стены здесь или на карте';break;
     case 'dew':msg=addHeart()?'+1 сердечко!':'Все сердечки на месте!';break;
     case 'amber':msg='Броня выдержит один удар';break;
     case 'breath':gainForce(a.endurance);break;
@@ -7227,7 +7268,7 @@ function chase(m,target,dt){
 }
 function echo(){
   if(mode!=='play'||duo&&!duo.synced)return;
-  if(activeGift('climb'))return;
+  if(activeGift('climb')){batDown();sfx('tap');persist(true);return}
   if(activeGift('return')&&charm&&!magicNear()){
     hop(charm);skillTime=charm.time=0;hint('Снова на месте!');persist(true);return
   }
@@ -7302,7 +7343,7 @@ function camera(jump=false,dt=.016){
   const focus=activeGift('climb')?batPose():hero;
   let tx=clamp(focus.x,W/2-92,MW-W/2+92),ty=clamp(focus.y-H*.086-gateView,H/2-190,MH-H/2+194);
   if(activeGift('climb'))ty=min(ty,focus.y+H/2-slotLayout().y-205);
-  let k=jump?1:1-Math.exp(-dt*9.5);cam.x=mix(cam.x,tx,k);cam.y=mix(cam.y,ty,k)
+  let k=jump||activeGift('climb')&&charm.from?1:1-Math.exp(-dt*9.5);cam.x=mix(cam.x,tx,k);cam.y=mix(cam.y,ty,k)
 }
 function bump(m){
   if(!data.run.part)data.run.part=1;
@@ -7731,7 +7772,7 @@ function titleBg(x,y,s){
   }
 }
 // Кнопки рисуются в тех же координатах, в которых обрабатываются касания.
-function hit(x,y,w,h,action){buttons.push({x,y,w,h,action})}
+function hit(x,y,w,h,action,local=false){buttons.push({x,y,w,h,action,local})}
 function icon(name,x,y,k=1,color=white){
   if(name==='home'){navIcon(name,x,y,k);return}
   cast(x,y,k);
@@ -8309,6 +8350,7 @@ function hud(){
     text('См. профиль',u1,v+81,16,white);hit(u1,v+81,146,34,openCode)
   }
   circleButton(W-padR-47,v+30,'pause',pause,30);
+  if(activeGift('climb'))disc(W-padR-120,v+30,34+sin(clock*5)*2,null,'#a4edff',3);
   circleButton(W-padR-120,v+30,'map',mapView,30);
   if(duo){
     const x2=W-padR-59,y2=v+(autoOK?124:148),connected=duo.synced&&Date.now()-duo.last<4000;
@@ -8344,18 +8386,20 @@ function hud(){
   let kx=sx+(stick?.dx||0)*r*.58,ky=sy+(stick?.dy||0)*r*.58;
   disc(kx,ky+3,r*.455,ink);disc(kx,ky,r*.45,vert(ky-r*.45,r*.9,'#94f4d0','#38aa9d','#23808b'),'#ccfff0',2.4);
   c.globalAlpha=1;
-  let near=!activeGift('climb')&&!!magicNear(),charging=cd>0&&!near&&!activeGift('return');
+  const climbing=activeGift('climb'),near=!climbing&&!!magicNear(),charging=cd>0&&!near&&!activeGift('return')&&!climbing;
   if(skillTime>0&&charm){
     const ring=new Path2D();ring.arc(ex,ey,er+6,-pi/2,-pi/2+tau*min(1,skillTime/max(.1,member().spell.duration)));
     finish(ring,null,member().accent,4)
   }
   if(near)light(ex,ey,er*1.76,'#ffc635a0');
-  disc(ex,ey+4,er+2,ink);disc(ex,ey,er,charging?'#163448':vert(ey-er,er*2,'#6bf9a9','#0eba86','#036467'),ink,5);
+  disc(ex,ey+4,er+2,ink);disc(ex,ey,er,charging?'#163448':climbing?vert(ey-er,er*2,'#90f4ff','#2e9bca','#22508b'):vert(ey-er,er*2,'#6bf9a9','#0eba86','#036467'),ink,5);
   disc(ex,ey,er-3,null,charging?'#4b8087':'#efffb8',3);
   const sweetActive=activeGift('berryBow')||activeGift('fizzFlight');
-  if(charging){
-    let p=new Path2D();p.arc(ex,ey,er-4,-pi/2,-pi/2+tau*(1-min(1,sweetActive?skillTime/member().spell.duration:activeGift('climb')?skillTime/15:cd/chargeTime())));finish(p,null,mint,6);
-    text(Math.ceil(sweetActive||activeGift('climb')?skillTime:cd)+' с',ex,ey-7,er*.57,white,ink,3,900)
+  if(climbing){
+    text(Math.ceil(skillTime)+' с',ex,ey-er*.21,er*.53,white,ink,3,900)
+  }else if(charging){
+    let p=new Path2D();p.arc(ex,ey,er-4,-pi/2,-pi/2+tau*(1-min(1,sweetActive?skillTime/member().spell.duration:cd/chargeTime())));finish(p,null,mint,6);
+    text(Math.ceil(sweetActive?skillTime:cd)+' с',ex,ey-7,er*.57,white,ink,3,900)
   }else{
     disc(ex,ey,er-9,null,'#ccffcf93',1.8);
     if(data.who===0)icon('fork',ex,ey-er*.13,er/55,gold);
@@ -8367,7 +8411,7 @@ function hud(){
       back()
     }
   }
-  const label=charging&&!sweetActive&&(data.who===CREAM||data.who===SODA)?'Жди':activeGift('climb')?'Стена':near&&cd>0?'Магия':activeGift('return')&&!near?'Назад':member().keyName||['Эхо','Роса','Ветер','Вуаль','Броня','Силы','Пыльца','Прилив','Ритм','Сердце','Облако','Лапки','Почта','Свист','Круг','Луч','Брызги','Замок','Метель'][data.who];
+  const label=charging&&!sweetActive&&(data.who===CREAM||data.who===SODA)?'Жди':climbing?'Слезть':near&&cd>0?'Магия':activeGift('return')&&!near?'Назад':member().keyName||['Эхо','Роса','Ветер','Вуаль','Броня','Силы','Пыльца','Прилив','Ритм','Сердце','Облако','Лапки','Почта','Свист','Круг','Луч','Брызги','Замок','Метель'][data.who];
   text(label,ex,ey+er*.51,er*.345,white,ink,4,900,'center',er*1.52);
   if(near)disc(ex,ey,er+6+3*sin(clock*6),null,gold,3);
   hit(ex,ey,er*2+12,er*2+12,echo);
@@ -8673,18 +8717,24 @@ function wardrobePanel(){
   })
 }
 function chart(){
+  const climbing=activeGift('climb');
   modal(586,584,()=>{
-    text(worlds[biome],-19,-240,35,accents[biome],ink,4,900,'center',432);
+    text(climbing?'Выбери стену':worlds[biome],-19,-240,35,accents[biome],ink,4,900,'center',432);
     circleButton(238,-239,'close',mapView,26);
     let s=512/MW,k=MW/1920;cast(-256,-199,s);
     box(-6,-6,MW+12,MH+12,37,bioPal[biome][0],'#73c5ab',8);
-    disc(arena.x,arena.y,arena.r,'#50ffe531','#68ffeb',9*k);
-    text('↻',arena.x,arena.y,96*k,mint);
+    if(!climbing)disc(arena.x,arena.y,arena.r,'#50ffe531','#68ffeb',9*k);
+    if(!climbing)text('↻',arena.x,arena.y,96*k,mint);
     if(lure)disc(lure.x,lure.y,28*k,mint,white,6);
-    for(let w of walls)box(...w,13,bioPal[biome][6],'#325873',5);
-    box(lift.x-77,lift.y-104,154,124,12,opened()?mint:'#e2a35a',ink,7);
-    icon('play',lift.x,lift.y-39,2.1,ink);
-    text('Лифт',lift.x,lift.y-164,59,white,ink,10);
+    for(const w of walls){
+      if(!climbing){box(...w,13,bioPal[biome][6],'#325873',5);continue}
+      const here=w===charm.rect;
+      box(...w,13,here?'#159778':'#406fbb',here?'#88ffce':'#a2e8ff',8*k);
+      if(!here)glint(w[0]+w[2]/2,w[1]+w[3]/2,17*k,'#ebfbff')
+    }
+    if(!climbing)box(lift.x-77,lift.y-104,154,124,12,opened()?mint:'#e2a35a',ink,7);
+    if(!climbing)icon('play',lift.x,lift.y-39,2.1,ink);
+    if(!climbing)text('Лифт',lift.x,lift.y-164,59,white,ink,10);
     if(guide.length){
       c.setLineDash([14,25]);let p=new Path2D();p.moveTo(hero.x,hero.y);guide.forEach(q=>p.lineTo(q.x,q.y));finish(p,null,'#fff398',9);c.setLineDash([])
     }
@@ -8696,12 +8746,14 @@ function chart(){
     if(!bonus.done)star(bonus.x,bonus.y,48,true,true);
     for(const p of teammates())disc(p.x,p.y,43*k,'#ec78ff',white,9);
     disc(hero.x,hero.y,43*k,'#0bcf8d',white,9);glint(hero.x,hero.y,24);back();
+    if(climbing)hit(0,-199+MH*s/2,MW*s,MH*s,jumpFromMap,true);
     if(bonus.done){text('Ты',-183,220,21,mint);disc(-218,221,10,'#0bcf8d',white,2);
     text('Монстрики',-43,220,21,'#ffd3dd');disc(-120,221,8,'#ff799a');
     text('Кристаллы',152,220,21,'#fff595');amber(78,221,.41)}
+    if(climbing)text('Коснись стены для прыжка',0,258,23,'#c7f5ff','',0,800,'center',502);else
     text('Круг ↻     Твистеры • '+foes.length+'     Вещи • '+goods.reduce((s,o)=>s+(o.qty||1),0),0,258,20,'#d7fcec','',0,700,'center',511);
     if(!bonus.done){
-      hit(-256+bonus.x*s,-199+bonus.y*s,66,66,seekStar);
+      if(!climbing)hit(-256+bonus.x*s,-199+bonus.y*s,66,66,seekStar);
       box(-254,192,509,51,20,'#153e55','#ea9bdb',2);
       star(-216,218,16,true,true);
       text(trackStar?'Вернуться к кристаллам':'Показать путь к тайнику',21,218,22,'#ffdcf4');
@@ -8919,7 +8971,7 @@ function moveStick(p){
 }
 function goTo(p){
   let goal={x:cam.x+p.x-W/2,y:cam.y+p.y-H/2};
-  if(activeGift('climb')){const q=roofAt(goal);if(q&&dist(q,goal)<68){if(q.rect===charm.rect)charm.goal=q;else if(skillTime>.8)roofJump(charm,q)}return}
+  if(activeGift('climb')){chooseRoof(goal,68);return}
   let item=[...items,...flowers,bonus,...pools,...goods].find(g=>!g.done&&abs(goal.x-g.x)<44&&abs(goal.y-g.y+35)<53);
   if(item)goal=item;
   else if(abs(goal.x-lift.x)<95&&goal.y>=lift.y-191&&goal.y<=lift.y+40)goal=lift;
@@ -8932,6 +8984,7 @@ screenCanvas.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch')touch=true;
   const p=pos(e),b=buttonAt(p);
   if(lesson>=0){if(b&&performance.now()-lessonSince>=230)b.action();return}
+  if(b?.local){b.action((p.x-b.x)/b.w+.5,(p.y-b.y)/b.h+.5);return}
   if(b){if(b.action!==echo&&b.action!==soundToggle)sfx('tap');b.action();return}
   if(mode==='map'){mapView();return}
   if(mode!=='play')return;
@@ -8940,7 +8993,7 @@ screenCanvas.addEventListener('pointerdown',e=>{
     if(e.isTrusted)screenCanvas.setPointerCapture(e.pointerId);
     stick={id:e.pointerId,x:onPad?x:p.x,y:onPad?y:p.y,dx:0,dy:0,tap:!onPad};
     clickPath=[];moveStick(p)
-  }else if(!stick)goTo(p)
+  }else if(!stick||activeGift('climb'))goTo(p)
 });
 screenCanvas.addEventListener('pointermove',e=>{
   let p=pos(e);
