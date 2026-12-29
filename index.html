@@ -291,6 +291,7 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behav
 <section>
 <button id="leaveClub">В меню</button>
 <h2 id="clubHeading">Играть вместе</h2>
+<div id="offPanel" hidden><p id="netHelp"></p><div class="row"><button id="netEnable" class="accent">Включить онлайн</button></div></div>
 <div id="teamPanel" hidden>
   <div class="topCrew"><b id="crewTotal">Собираем команду</b><span id="crewVotes"></span></div>
   <p id="crewNews" role="status"></p>
@@ -300,15 +301,15 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behav
   <div class="row"><button id="leaveSearch">Выйти</button><button id="voteTeam" class="accent" disabled>Начать игру</button></div>
 </div>
 <div id="people" hidden>
-  <div class="row"><input id="pQuery" type="search" autocomplete="off" placeholder="Найти игрока по нику" maxlength="16" aria-label="Найти по нику"><button class="on" id="pGo">Найти</button></div>
+  <div class="row"><input id="pQuery" type="search" autocomplete="off" placeholder="Введи ник" maxlength="16" aria-label="Найти по нику"><button class="on" id="pGo">Найти</button></div>
   <div id="pTabs" class="row"><button data-tab="all">Все</button><button data-tab="in">Заявки</button><button data-tab="friends">Друзья</button><button data-tab="out">Мои</button></div>
   <div id="pCard" class="slab">
     <div id="pOwn" class="find"></div>
     <div id="pSetup" hidden>
-      <small>Придумай игровой ник. Его увидят другие игроки. Не указывай имя, пароль или телефон.</small>
-      <div class="row"><input id="pNick" maxlength="16" autocomplete="off" placeholder="Мой ник" aria-label="Мой игровой ник"><button id="pShow" class="accent">Показать меня</button></div>
+      <small>Ник можно выбрать один раз. Не указывай имя, пароль или телефон.</small>
+      <div class="row"><input id="pNick" maxlength="16" autocomplete="off" placeholder="Мой ник" aria-label="Мой игровой ник"><button id="pShow" class="accent">Сохранить</button></div>
     </div>
-    <button id="pHide" hidden class="plain">Скрыть из поиска</button>
+    <button id="pHide" hidden class="plain">Выбрать ник</button>
   </div>
   <small id="pTip"></small><output id="pStatus" aria-live="polite"></output>
   <div id="pList"></div>
@@ -4340,7 +4341,7 @@ $('changeCode').onclick=async()=>{
   if(working||profile.expired)return;
   working=true;
   if(profile.busy)await profile.busy;
-  if(profile.pending&&!profile.conflict)await syncNow();
+  if(profile.pending&&!profile.conflict)await syncNow(true);
   if(profile.expired){working=false;return}
   openSettingsGate();recovery={session:true,login:profile.login};
   startNewSecret()
@@ -4486,7 +4487,7 @@ async function makeProof(nick,code){
 // A phone profile never passes its verifier to the cloud.
 const onPages=location.origin==='https://terrifickook.github.io';
 const webGame=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
-const server=onPages?'https://druzi-echo.mrdinar.chatgpt.site':'';
+const server=onPages||!webGame?'https://druzi-echo.mrdinar.chatgpt.site':'';
 let chosePhone=false,register=false,primaryRegister=true,phoneMode=false,phoneEntry=null,serverOnly=false;
 const phoneKey=login=>'druzi.phone.1.'+login;
 function phoneAccount(login){
@@ -4562,11 +4563,11 @@ extraStep.onclick=()=>{
   }else forgotten()
 };
 async function requestProfile(route,b){
-  if(!webGame)throw Error('offline');
+  if(!webGame&&!['people','team'].includes(route))throw Error('offline');
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),route==='ready'?3700:14000);
   try{
     const r=await fetch(server+'/profile/'+route,{method:'POST',headers:{'Content-Type':'application/json'},
-      credentials:'omit',cache:'no-store',redirect:'error',body:JSON.stringify(b),keepalive:route==='team'&&b.op==='leave'||route==='save'||route==='leave',signal:ctrl.signal});
+      credentials:'omit',cache:'no-store',redirect:'error',body:JSON.stringify(b),keepalive:route==='people'&&b.op==='offline'||route==='team'&&b.op==='leave'||route==='save'||route==='leave',signal:ctrl.signal});
     if(!r.headers.get('content-type')?.includes('application/json'))throw Error('offline');
     const result=await r.json();
     if(!r.ok)throw Object.assign(Error('profile'),{status:r.status,result});
@@ -4761,7 +4762,7 @@ function loadProfile(remote){
 function enterGame(p,dirty){
   if(copyPending){rememberImport();copyPending=false}
   importing=false;foundOld=null;originalBrowser=false;
-  data=p;pet=p.pet;legacyPlay=null;
+  data=p;pet=p.pet;legacyPlay=null;startNetwork();
   working=false;gateLocked=false;gate.hidden=true;loginLayout=null;$('gateNote').textContent='';
   screenCanvas.inert=false;screenCanvas.focus({preventScroll:true});
   if(data.started&&!profile.phone){
@@ -4821,11 +4822,12 @@ function persist(force=false){
 }
 function storeBoth(){persist(true);if(profile?.phone&&!profile.guest&&!stale&&profile.snapshot&&autoOK)writeCache(profile.snapshot);if(profile?.pending&&!stale&&autoOK){writeCache(profile.pending.value);profile.pending.local=rev}}
 function queueSync(delay){
-  if(!profile||profile.conflict||stale||profile.expired)return;
+  if(!networkOn||!profile||profile.conflict||stale||profile.expired)return;
   clearTimeout(profile.timer);
   profile.timer=setTimeout(()=>{profile.timer=0;syncNow()},delay)
 }
-async function syncNow(){
+async function syncNow(explicit=false){
+  if(!networkOn&&!explicit)return;
   if(!profile||profile.conflict||profile.expired||stale)return;
   clearTimeout(profile.timer);profile.timer=0;
   if(profile.busy)return profile.busy;
@@ -4873,11 +4875,11 @@ function showSync(){
     $('changeCode').hidden=$('manageDevice').hidden=$('deviceHint').hidden=!!profile.guest;
     $('syncAgain').hidden=true;return
   }
-  $('syncState').textContent=stale?'Открыта другая вкладка.':profile.issue||(profile.pending?'Сохраняю…':data.started?'✓ Игра сохранена в профиле':'Профиль готов к игре');
+  $('syncState').textContent=stale?'Открыта другая вкладка.':!networkOn&&profile.pending&&autoOK?'Офлайн • копия на устройстве':profile.issue||(profile.pending?'Сохраняю…':data.started?'✓ Игра сохранена в профиле':'Профиль готов к игре');
   $('saveState').textContent=stale?'Продолжай в той вкладке или войди заново.':
     profile.conflict?'На другом устройстве есть изменения. Войди снова и выбери, какую игру оставить.':
     profile.expired?'Войди снова, чтобы отправить изменения.':
-    profile.issue?'Проверь интернет. Снова попробую сохранить автоматически.':
+    !networkOn?'Включи онлайн в меню, чтобы отправить сохранение в профиль.':profile.issue?'Проверь интернет. Снова попробую сохранить автоматически.':
     autoOK?'Прогресс сохраняется сам.':'Телефон не хранит копию. Дождись сохранения перед выходом.';
   $('syncAgain').hidden=!profile.issue||profile.conflict||profile.expired||stale;
   $('syncAgain').disabled=!!profile.busy;
@@ -4886,12 +4888,12 @@ function showSync(){
   $('changeCode').disabled=!!profile.busy||!!profile.expired;
 
 }
-$('syncAgain').onclick=()=>syncNow();
+$('syncAgain').onclick=()=>syncNow(true);
 $('leaveProfile').onclick=async()=>{
   if(working||profile.busy)return;
   working=true;
   if(profile.pending&&!profile.conflict&&!profile.expired&&!stale){
-    await syncNow();
+    await syncNow(true);
     if(profile.pending){working=false;showSync();return}
   }
   gateLocked=true;$('leaveProfile').disabled=true;$('syncState').textContent='Выходим…';
@@ -5035,39 +5037,116 @@ function token(n=16){
 let clubKey='druzi.pairs.1';const channels=new Map();
 let socket=null,ready=false,me='',friends=[],looking=false,clubTimer,serial=0,waiting=null,duo=null,latest=null,netNote='';
 let directory=null,lounge=null;
+let networkOn=true,netNotice='',netUntil=0,netBusy=false,visitorKey='',netPending=null;
+const netKey=()=>saveKey+'.network.'+profile.id;
+function socialAuth(){
+  if(profile.ticket)return {ticket:profile.ticket};
+  if(!visitorKey){
+    const key=netKey()+'.guest';
+    visitorKey=readLocal(key)||asHex(crypto.getRandomValues(new Uint8Array(32)));
+    putLocal(key,visitorKey)
+  }
+  return {device:visitorKey}
+}
+function netMessage(note){netNotice=note;netUntil=clock+3.1}
+function startNetwork(){
+  visitorKey='';
+  const pref=readLocal(netKey());
+  networkOn=pref?pref==='on':webGame;
+  if(!navigator.onLine)return;
+  if(pref==='hiding')setNetwork(false);
+  else if(networkOn)setNetwork(true,true)
+}
+function setNetwork(value,initial=false){
+  if(netBusy)return netPending;
+  networkOn=value;
+  if(!initial)putLocal(netKey(),value?'on':'hiding');
+  if(!value){clearTimeout(profile.timer);profile.timer=0}
+  if(value&&!navigator.onLine){netMessage('Нет интернета. Подключись к сети.');return}
+  if(!initial)netMessage(value?'Подключаемся…':'Отключаемся…');
+  netBusy=true;
+  const op=!value?'offline':initial?'arrive':'online';
+  netPending=(async()=>{
+    try{
+      const answer=await requestProfile('people',{op,...socialAuth()});
+      networkOn=!!answer.enabled;
+      if(!initial)netMessage(networkOn?'Онлайн • можно искать друзей':'Офлайн • тебя нет в поиске');
+      putLocal(netKey(),networkOn?'on':'off')
+    }catch(e){
+      netMessage(e.status===401?'Войди в профиль заново':value?'Нет связи со списком игроков':'Офлайн • скроем ник, когда появится связь')
+    }finally{
+      netBusy=false;netPending=null;
+      if(networkOn&&profile.pending&&!profile.phone)syncNow();
+      if(mode==='code')showSync()
+    }
+  })();
+  return netPending
+}
+function toggleNetwork(){
+  if(mode!=='menu'||netBusy)return;
+  if(!navigator.onLine&&!networkOn){netMessage('Для онлайна нужен интернет');return}
+  setNetwork(!networkOn)
+}
+function netButton(x,y,w){
+  const on=networkOn&&navigator.onLine,shade=on?'#76ffce':'#c6d9e8';
+  box(x-w/2,y-29,w,58,21,on?'#064a46':'#162f48',shade,2);
+  text(netBusy?'Связь…':on?'Онлайн':'Офлайн',x,y-11,19,white,'',0,850,'center',w-10);
+  box(x-22,y+3,44,19,10,on?'#39d798':'#5a7589');
+  disc(x+(on?12:-12),y+12.5,8,white,ink,1.3);
+  if(mode==='menu'&&lesson<0)hit(x,y,w,61,toggleNetwork)
+}
+function askNetwork(next){
+  const el=$('offPanel');
+  show('club');$('club').hidden=false;resetClubView('offline');sizeVault();
+  $('clubHeading').textContent='Ты офлайн';
+  $('netHelp').textContent=navigator.onLine?'Включи онлайн, чтобы видеть игроков и получать заявки в друзья. Другие увидят только игровой ник.':'Для поиска игроков нужен интернет. Проверь подключение и попробуй снова.';
+  $('netEnable').disabled=false;
+  $('netEnable').onclick=async()=>{
+    if(!navigator.onLine){$('netHelp').textContent='Пока нет интернета. Проверь подключение.';return}
+    $('netEnable').disabled=true;
+    if(netPending)await netPending;
+    await setNetwork(true);
+    if(el.hidden||$('club').hidden)return;
+    $('netEnable').disabled=false;
+    if(networkOn)next();else $('netHelp').textContent='Не удалось подключиться. Попробуй ещё раз.'
+  }
+}
+window.addEventListener('online',()=>{
+  if(!profile||gateLocked||netBusy)return;
+  if(readLocal(netKey())==='hiding')setNetwork(false);
+  else if(networkOn)setNetwork(true,true)
+});
 function resetClubView(kind='home'){
-  $('homeNet').hidden=kind!=='home';$('people').hidden=kind!=='people';$('teamPanel').hidden=kind!=='team';
+  $('offPanel').hidden=kind!=='offline';$('homeNet').hidden=kind!=='home';$('people').hidden=kind!=='people';$('teamPanel').hidden=kind!=='team';
   $('clubHeading').textContent=kind==='people'?'Игроки':kind==='team'?'Команда':'Играть вместе';
   $('club').setAttribute('aria-label',$('clubHeading').textContent);
   $('club').scrollTop=0
 }
 function openPeople(){
   if(duo||gateLocked)return;
+  if(!networkOn||!navigator.onLine)return askNetwork(openPeople);
   show('club');$('club').hidden=false;resetClubView('people');sizeVault();
   directory={tab:'all',page:0,busy:false,timer:0,stamp:0};
   $('pList').replaceChildren();$('pQuery').value=$('pNick').value='';
   for(const id of ['pPages','pSetup','pHide','pCard'])$(id).hidden=true;
   $('pTip').textContent='';$('pStatus').textContent='Ищем игроков…';
-  $('pTabs').hidden=$('pQuery').parentNode.hidden=!profile?.ticket;
-  if(!profile?.ticket){
-    $('pStatus').textContent=webGame?'Для поиска друзей войди в сетевой профиль. Гость и профиль на устройстве могут искать команду в разделе «Онлайн».':'Список игроков доступен на сайте игры после входа в сетевой профиль.';
-    return
-  }
+  $('pTabs').hidden=$('pQuery').parentNode.hidden=false;
   loadPeople()
 }
 function drawPeople(p,res,op){
   const me=res.self,shown=!!me?.visible;
-  $('pCard').hidden=false;$('pOwn').textContent=me?'Твой ник • '+me.nick+(shown?'':' (скрыт)'):'Покажи свой ник, чтобы дружить';
-  $('pSetup').hidden=shown;$('pHide').hidden=!shown;$('pNick').hidden=!!me;
-  $('pSetup').querySelector('small').hidden=!!me;
-  $('pShow').textContent=me?'Вернуться в поиск':'Показать меня';
+  if(!shown){networkOn=false;putLocal(netKey(),'off');directory=null;askNetwork(openPeople);return}
+  $('pCard').hidden=false;$('pOwn').textContent='Твой ник • '+me.nick;
+  $('pSetup').hidden=me.custom||!p.editing;$('pHide').hidden=!!me.custom;
+  $('pHide').textContent=p.editing?'Отмена':'Выбрать ник';
+  $('pShow').textContent='Сохранить';
   for(const btn of $('pTabs').children){
     btn.classList.toggle('on',btn.dataset.tab===p.tab);
     if(btn.dataset.tab==='in')btn.textContent='Заявки'+(res.inbox?' · '+res.inbox:'')
   }
-  $('pTip').textContent={all:'Здесь видны только открытые игровые ники.',in:'Эти игроки хотят с тобой дружить.',friends:'Твои друзья в игре.',out:'Ты отправила заявки этим игрокам.'}[p.tab];
+  $('pTip').textContent={all:'Нажми «В друзья» рядом с ником.',in:'Эти игроки хотят с тобой дружить.',friends:'Твои друзья в игре.',out:'Ты отправила заявки этим игрокам.'}[p.tab];
   const list=$('pList');list.replaceChildren();
-  $('pStatus').textContent=({show:'Теперь тебя можно найти!',hide:'Ты скрыта из поиска. Друзья остались.',accept:'Вы теперь друзья!',decline:'Заявка отклонена.',cancel:'Заявка отменена.',send:'Заявка отправлена!',remove:'Игрок убран из друзей.'})[op]||
+  $('pStatus').textContent=({name:'Ник сохранён!',show:'Теперь тебя можно найти!',hide:'Ты скрыта из поиска. Друзья остались.',accept:'Вы теперь друзья!',decline:'Заявка отклонена.',cancel:'Заявка отменена.',send:'Заявка отправлена!',remove:'Игрок убран из друзей.'})[op]||
     (res.items.length?'':$('pQuery').value?'Никого не нашли. Проверь ник.':{all:'Здесь пока нет других игроков.',in:'Новых заявок пока нет.',friends:'Найди друга во вкладке «Все».',out:'Нет отправленных заявок.'}[p.tab]);
   for(const {nick,tag} of res.items){
     const row=pairRow(list,nick,({in:'Хочет дружить',out:'Ждём ответа',friend:'Друг',later:'Попробуй позже'})[tag]||'');
@@ -5082,13 +5161,17 @@ function drawPeople(p,res,op){
   $('pPages').hidden=!p.page&&!res.more;$('pPrev').disabled=!p.page;$('pNext').disabled=!res.more
 }
 async function loadPeople(op='list',nick=''){
-  const p=directory;if(!p||!profile?.ticket||p.busy)return;
+  const p=directory;if(!p||!networkOn||p.busy)return;
   clearTimeout(p.timer);const stamp=++p.stamp;
   p.busy=op!=='list';
   if(p.busy)$('pStatus').textContent='Секунду…';
   const q=$('pQuery').value;
   try{
-    const res=await requestProfile('people',{op,ticket:profile.ticket,nick,q,tab:p.tab,page:p.page});
+    if(netPending)await netPending;
+    if(directory!==p||stamp!==p.stamp)return;
+    if(!networkOn){directory=null;return askNetwork(openPeople)}
+    const res=await requestProfile('people',{op,...socialAuth(),nick,q,tab:p.tab,page:p.page});
+    if(op==='name')p.editing=false;
     if(directory!==p||stamp!==p.stamp)return;
     if(!res.items.length&&p.page){p.page--;p.busy=false;return loadPeople()}
     drawPeople(p,res,op)
@@ -5097,7 +5180,7 @@ async function loadPeople(op='list',nick=''){
     $('pStatus').textContent=({400:'Для ника нужны 3–16 букв, цифр, _ или -. Добавь хотя бы букву.',401:'Войди заново через «Профиль».',409:'Такой ник занят. Придумай другой.',403:'Игрок скрыл ник из поиска.',429:'Немного подожди перед новой заявкой.'})[e.status]||'Нет связи со списком игроков. Нажми «Найти» ещё раз.'
   }finally{
     if(directory===p&&stamp===p.stamp){
-      p.busy=false;p.timer=setTimeout(()=>{if(directory===p&&!document.hidden)loadPeople()},18000)
+      p.busy=false;p.timer=setTimeout(()=>{if(directory===p&&!document.hidden&&navigator.onLine)loadPeople()},18000)
     }
   }
 }
@@ -5110,8 +5193,13 @@ for(const btn of $('pTabs').children)btn.onclick=()=>searchPeople(btn.dataset.ta
 $('pGo').onclick=()=>searchPeople();
 $('pQuery').oninput=()=>{const p=directory;if(!p||p.busy)return;clearTimeout(p.timer);p.stamp++;p.timer=setTimeout(()=>searchPeople(),320)};
 $('pQuery').onkeydown=e=>{if(e.key==='Enter'){e.target.blur();searchPeople()}};
-$('pShow').onclick=()=>loadPeople('show',$('pNick').value);
-$('pHide').onclick=()=>loadPeople('hide');
+$('pShow').onclick=()=>loadPeople('name',$('pNick').value);
+$('pHide').onclick=()=>{
+  const p=directory;if(!p||p.busy)return;
+  p.editing=!p.editing;$('pSetup').hidden=!p.editing;
+  $('pHide').textContent=p.editing?'Отмена':'Выбрать ник';
+  if(p.editing)$('pNick').focus()
+};
 $('pPrev').onclick=()=>{if(directory&&!directory.busy){directory.page=max(0,directory.page-1);loadPeople()}};
 $('pNext').onclick=()=>{if(directory&&!directory.busy){directory.page++;loadPeople()}};
 
@@ -5396,6 +5484,7 @@ function drawAddress(){
 }
 function openClub(){
   if(duo||gateLocked)return;
+  if(!networkOn||!navigator.onLine)return askNetwork(openClub);
   loadFriends();
   resetClubView();
   show('club');$('club').hidden=false;sizeVault();$('club').scrollTop=0;
@@ -5749,7 +5838,7 @@ function clubUI(){
   $('onlineLamp').className=ready?'live':'';
   $('onlineLamp').textContent=ready?'В сети':connecting?'Связь…':'Офлайн';
   $('clubStatus').textContent=netNote||(invited?'Друг зовёт тебя в игру. Нажми «Войти».':ready?'Ищи команду или зови друга по коду.':'Нажми «Подключиться» для поиска команды или игры по ссылке.');
-  $('lobby').hidden=!ready||busy||!webGame;$('consent').hidden=ready;
+  $('lobby').hidden=!ready||busy||!networkOn;$('consent').hidden=ready;
   $('connectClub').disabled=connecting;
   $('connectClub').textContent=connecting?'Подключаемся…':invited?'Только подключиться':'Подключиться';
   $('answerBox').hidden=busy;
@@ -5798,7 +5887,7 @@ function clubUI(){
   for(let f of friends){
     const ch=channels.get(f.key),live=ch&&now-ch.seen<10000;
     const row=pairRow(el,petName(f.id),live?(ch.search?'Ищет команду':'В сети'):'Не в сети');
-    if(live&&!waiting&&!dial)pairButton(row,ch.search?'Войти':'Позвать',()=>ch.search&&webGame?findCrew():knock(ch),'on');
+    if(live&&!waiting&&!dial)pairButton(row,ch.search?'Войти':'Позвать',()=>ch.search&&networkOn?findCrew():knock(ch),'on');
     if(ch?.remove)pairButton(row,'Убрать?',()=>{
       friends=friends.filter(t=>t!==f);saveFriends();unsubscribe(ch.topic);channels.delete(f.key);if(latest===ch)latest=null;clubUI()
     });
@@ -5921,7 +6010,7 @@ async function pulseTeam(t){
   clearTimeout(t.timer);t.busy=true;
   const op=t.rid?'pulse':'join',vote=t.vote;
   try{
-    const res=await requestProfile('team',{op,h:t.h,rid:t.rid,round:t.round,pass:t.pass,vote,ticket:op==='join'?profile?.ticket:undefined});
+    const res=await requestProfile('team',{op,h:t.h,rid:t.rid,round:t.round,pass:t.pass,vote,...(op==='join'?socialAuth():{})});
     if(lounge!==t){
       if(op==='join')requestProfile('team',{op:'leave',h:t.h,rid:res.rid,pass:t.pass}).catch(()=>{});
       return
@@ -5959,7 +6048,7 @@ async function pulseTeam(t){
   }
 }
 function findCrew(){
-  if(!ready||lounge||duo||waiting||dial||!webGame)return;
+  if(!ready||lounge||duo||waiting||dial||!networkOn)return;
   const t=lounge={h:data.who,pass:asHex(crypto.getRandomValues(new Uint8Array(32))),roster:[],vote:false,errors:0};
   looking=true;netNote='';resetClubView('team');$('crewNews').textContent='Подбираем команду…';drawCrew(t);
   pulseTeam(t);heartbeat()
@@ -7444,13 +7533,13 @@ function menu(){
   tourButton=buttons[buttons.length-1];
   const tabY=by+85*bk;
   badgeButton(tx+162*bk,by,152*bk,78*bk,null,'Режимы',chooseMode,true);
-  const tabs=[['События',()=>{festPage=rewardPage(data.season);show('festival')}],...(data.started?[['Новая игра',newGame]]:[]),['Игроки',openPeople],['Онлайн',()=>openClub()]];
+  const tabs=[['События',()=>{festPage=rewardPage(data.season);show('festival')}],...(data.started?[['Новая игра',newGame]]:[]),['Игроки',openPeople],['Онлайн-игра',openClub]];
   tabs.forEach(([s,f],i)=>{const w=504/tabs.length;badgeButton(tx+((i+.5)*w-252)*bk,tabY,(w-10)*bk,64*bk,null,s,f,i>=tabs.length-2)});
 
 
   // Одна строка и на телефоне. В узком магазине баланс уходит под название.
-  const r=clamp(min(W,H)*.046,26,34),gap=a<620?10:14;
-  const creditW=clamp(a*.30,156,198),right=W-padR-15;
+  const compact=a<655,r=compact?22:clamp(min(W,H)*.046,26,34),gap=compact?6:11;
+  const creditW=compact?105:clamp(a*.24,139,184),right=W-padR-13;
   const soundX=right-creditW-gap-r,turnX=soundX-2*(2*r+gap);
   circleButton(soundX,padT+r+16,sound?'sound':'mute',soundToggle,r);
   circleButton(soundX-2*r-gap,padT+r+16,'help',help,r);
@@ -7460,12 +7549,20 @@ function menu(){
   }
   if(side)imp(tx-266*k,by-7*k,1.02*k,{face:1,i:0},clock);
   let nk=min(a/545,b/552,1.27),ny=cy+b/2-51*nk;
-  const shopW=min(258,turnX-padL-r-26);
+  const toggleW=compact?82:118,netX=turnX-r-gap-toggleW/2;
+  netButton(netX,padT+44,toggleW);
+  const space=netX-toggleW/2-padL-22,shortFloor=data.started&&space>=138&&space<245;
+  const shopW=min(258,space-(shortFloor?56:data.started&&space>=245?111:0));
+  if(shortFloor){
+    const px=padL+shopW+44,py=padT+44;
+    box(px-22,py-28,44,56,15,'#0b3246',mint,2);text('Этаж',px,py-12,14,mint);text(data.run.n,px,py+10,22,white);
+    hit(px,py,44,56,()=>{page=Math.floor((data.run.n-1)/6);show('stages')})
+  }
   entryShop(padL+15,padT+15,shopW,58);
   const dk=min(1.16,a/518,b/(side?610:760));
   dayBadge(side?W-padR-14-58*dk:padL+14+58*dk,side?padT+90+50*dk:padT+max(120,b*.385),dk);
   packBadge(W-padR-14-58*dk,side?padT+96+156*dk:padT+max(120,b*.385),dk);
-  const free=turnX-r-padL-shopW-38;
+  const free=netX-toggleW/2-padL-shopW-38;
   if(data.started&&free>=96){
     let xx=padL+shopW+26,yy=padT+19,wide=free>=213;
     box(xx,yy,wide?213:96,51,25,'#09253cd9','#6dbbb3',2);
@@ -7476,11 +7573,12 @@ function menu(){
   badgeButton(cx-88*nk,ny,116*nk,62*nk,null,'Образы',wardrobe);
   badgeButton(cx+44*nk,ny,132*nk,62*nk,null,'Профиль',openCode);
   badgeButton(cx+190*nk,ny,144*nk,62*nk,null,'Поделиться',openShare,true);
-  if(statusLine()){
+  if(statusLine()||clock<netUntil){
+    const notice=clock<netUntil;
     let y1=side?ny-56*nk:ny-54*nk;
-    box(cx-173*nk,y1-16*nk,346*nk,33*nk,15,'#752d4b',gold,1.5);
-    text(statusLine(),cx,y1,18*nk,white,'',0,800,'center',326*nk);
-    hit(cx,y1,346*nk,34*nk,openCode)
+    box(cx-173*nk,y1-16*nk,346*nk,33*nk,15,notice?'#0c4545':'#752d4b',gold,1.5);
+    text(notice?netNotice:statusLine(),cx,y1,18*nk,white,'',0,800,'center',326*nk);
+    if(!notice)hit(cx,y1,346*nk,34*nk,openCode)
   }
 }
 
