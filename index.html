@@ -10,7 +10,7 @@
 <title>Друзи • Кристальное эхо</title>
 <meta name="description" content="Собери кристаллы, обхитри твистеров и пройди 100 этажей. Играй на телефоне или компьютере.">
 <meta property="og:title" content="Друзи • Кристальное эхо">
-<meta property="og:description" content="32 героя, 100 этажей и два события. Открывай игру прямо в браузере!">
+<meta property="og:description" content="59 героев, 100 этажей и четыре сезона. Открывай игру прямо в браузере!">
 <meta name="referrer" content="no-referrer">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -211,37 +211,112 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behav
 #club .friend>span{flex:1}
 #club .friend button{font-size:14px}
 #club button:disabled{opacity:.5}
+#club{padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+#club section{width:min(100%,458px);padding:14px;overflow-wrap:anywhere}
+#club #myAlias{font-size:.91em}
+#club .wire{display:flex;align-items:center;gap:8px;margin:12px 0 8px;line-height:1.26;font-size:.9em}
+#club output{margin:0;color:#ffebaf;flex:1}
+#onlineLamp{background:#072137;padding:6px 9px;border-radius:20px;border:1px solid #63939d;font-size:.9em;color:#cef3f3}
+#onlineLamp.live{background:#10604e;border-color:#79ebca;color:#c5ffe1}
+#club .friend{display:flex;flex-wrap:wrap}
+#club .friend span{min-width:122px}
+#club #guestPanel .friend{background:#1e4c59;border:1px solid #ffc867;border-radius:16px;padding:10px}
+#club #shareBox{position:relative;background:radial-gradient(ellipse at 50% 30%,#137375,#123e54 72%);border:1px solid #65d8bf;padding:6px 11px 11px}
+#club .codeHead,#club .roomBottom{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#club .codeHead strong{color:#bcfff2;font-size:1.04em}
+#club .plain{background:transparent;color:#c5edf1;font-size:.9em;min-height:36px;border:0;text-decoration:underline;padding:4px}
+#club .codeFace{display:flex;justify-content:center}
+#club #copyRoomNumber{display:inline-flex;align-items:center;justify-content:center;color:#fff4ab;background:none;border:0;padding:0;gap:9px}
+#club #myDigits{font:900 clamp(29px,8vmin,38px)/1.16 "Segoe UI",Arial,sans-serif;letter-spacing:2px;font-variant-numeric:tabular-nums;text-shadow:0 3px #053646;word-spacing:3px}
+#club #copyInvite{flex:1.55}
+#club #shareBox button:not(.plain){padding:6px}
+#club #confirmCode{position:absolute;inset:1px;padding:10px 12px;border-radius:16px;background:#0b314b;z-index:1}
+#club #confirmCode p{color:white}
+#club .roomBottom{font-size:.82em;color:#d4fcf0}
+#club #inviteMax{white-space:nowrap;color:#ffe58a;font-size:1.1em;padding:3px}
+#club #answerBox{padding:10px 12px}
+#club #inviteLabel{font-size:.94em;margin:0}
+#club #answerBox .row{margin-bottom:0}
+#club #inviteText{flex:2;min-width:80px;width:100px;border:1px solid #68bcb5;background:#071e32;border-radius:13px;font:700 19px "Segoe UI",Arial,sans-serif;padding:9px 10px;user-select:text;-webkit-user-select:text;touch-action:auto;color:#fff}
+#club #inviteText::placeholder{color:#98bcca;font-size:16px}
+#club #joinRoom{flex:1;padding:7px;min-width:78px}
+#club #connectClub{width:100%;margin-bottom:8px}
+#club #consent small{font-size:.82em}
+#club #friendBox{margin-bottom:0}
+#club.invited #answerBox{border-color:#ffe566;background:#09304b}
+#club.invited #joinRoom{background:linear-gradient(#fff18a,#ffb53b);border-color:#ffe898;color:#462311}
+#club.invited #roomGrid{display:flex;flex-direction:column-reverse}
+@media(min-width:595px) and (min-aspect-ratio:6/5){
+ #club section{width:min(100%,835px);padding:11px 16px}
+ #club h2{display:inline-block;margin:2px 12px 0 0;font-size:1.35em}
+ #club #myAlias{display:inline-block}
+ #club .wire{margin:6px 0}
+ #club #roomGrid,#club.invited #roomGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ #club .slab{margin:5px 0}
+ #club #shareBox{align-self:start}
+ #club #answerBox{margin-bottom:9px}
+ #club #shareBox .row{font-size:.94em}
+ #club #lobby .row{margin:3px 0}
+}
 </style>
 <div id="club" hidden role="dialog" aria-modal="true" aria-label="Друзья и команда">
 <section>
-<button id="leaveClub">Офлайн</button>
-<h2>Друзья</h2>
+<button id="leaveClub">В меню</button>
+<h2>Игра вдвоём</h2>
 <div id="myAlias" class="find"></div>
-<div class="slab" id="consent">
-<b class="warm">Игра вдвоём через интернет</b>
-<p>Пройди этаж вместе с другом. У каждого свой герой. Монеты за победу останутся у обоих. Одиночный забег сохранится отдельно.</p>
-<small>Подключайся вместе со взрослым. Для игры используется общедоступный сервис EMQX. Он видит сетевой адрес и зашифрованные игровые сообщения. Здесь нет чата. Отправляй приглашение только знакомому другу.</small>
-<div class="row"><button id="connectClub" class="accent">Подключиться</button></div>
-</div>
-<output class="warm" id="clubStatus" aria-live="polite"></output>
-<div id="lobby" hidden>
-<div class="row"><button id="createRoom" class="accent">Пригласить</button><button id="findTeam">Искать команду</button></div>
-<div id="shareBox" class="slab" hidden>
-<b>Твоё приглашение</b>
-<textarea rows="2" id="offerText" readonly></textarea>
-<div class="row"><button id="copyInvite" class="accent">Скопировать</button><button id="shareInvite">Поделиться</button></div>
-<a id="inviteMax" target="_blank" rel="noopener noreferrer">Пригласить в MAX</a>
-<small>Личная ссылка на комнату. Отправь её только одному знакомому другу. Пусть он откроет ссылку, подключится и нажмёт «Присоединиться». Оставь это окно открытым.</small>
-</div>
-<div id="answerBox" class="slab">
-<label for="inviteText">Тебя пригласили?</label>
-<textarea spellcheck="false" maxlength="1600" rows="1" id="inviteText" placeholder="Ссылка друга"></textarea>
-<button id="joinRoom" class="on">Присоединиться</button>
-</div>
+<div class="wire"><span id="onlineLamp">Офлайн</span><output id="clubStatus" aria-live="polite"></output></div>
 <div id="guestPanel"></div>
-<div class="slab"><b>Мои друзья</b><div id="friendsList"></div></div>
-<small>Друзья сохраняются в этом браузере. Статус виден, пока открыт онлайн. Для новой партии нажми «Позвать». При потере связи подключись снова.</small>
+<div id="roomGrid">
+<div id="shareBox" class="slab">
+  <div class="codeHead"><strong>Мой код</strong><button id="renewRoom" class="plain">Сменить</button></div>
+  <div id="confirmCode" hidden>
+    <p>Старая ссылка перестанет работать. Сменить код?</p>
+    <div class="row"><button id="keepRoom">Оставить</button><button id="changeRoom" class="on">Сменить</button></div>
+  </div>
+  <div class="codeFace"><button id="copyRoomNumber" title="Скопировать код" aria-label="Скопировать мой код"><span id="myDigits"></span><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="6" width="11" height="14" rx="2.5"/><path d="M4 16q-2 0-2-2V4q0-2 2-2h8q2 0 2 2"/></svg></button></div>
+  <div class="row"><button id="copyInvite" class="on">Копировать ссылку</button><button id="shareInvite">Поделиться</button></div>
+  <textarea id="offerText" aria-label="Ссылка на мою комнату" readonly rows="2" hidden></textarea>
+  <div class="roomBottom"><span id="roomSaved"></span><a id="inviteMax" target="_blank" rel="noopener noreferrer">В MAX ↗</a></div>
 </div>
+<div id="actionCol">
+  <div id="answerBox" class="slab">
+    <label for="inviteText" id="inviteLabel">Код или ссылка друга</label>
+    <div class="row"><input id="inviteText" inputmode="numeric" enterkeyhint="go" maxlength="1600" type="text" autocomplete="off" spellcheck="false" placeholder="8 цифр"><button id="joinRoom" class="on">Войти</button></div>
+  </div>
+  <div id="consent"><button id="connectClub" class="accent">Подключиться</button>
+  <small>Подключайся со взрослым. Зови только знакомых. Сервис EMQX видит сетевой адрес и передаёт игровые данные. Чата нет.</small></div>
+  <div id="lobby" hidden><div class="row"><button id="findTeam">Искать команду</button></div></div>
+</div>
+</div>
+<div class="slab" id="friendBox" hidden><b>Мои друзья</b><div id="friendsList"></div>
+<small>Список виден в этом браузере. Для новой игры нажми «Позвать».</small></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </section>
 </div>
 <script>
@@ -387,6 +462,36 @@ const skinPrice=(i,id)=>round((paidPrices[i-11]||0)*priceScale(id));
 function hasSkin(p,id,i){
   return i>=0&&i<outfitNames.length&&(i<=10?(p.floors[id].length>=dressAt[i]||!!(p.kept[id]&(1<<(i-1)))):!!(p.bought[id]&(1<<(i-11))))
 }
+// Зимняя, весенняя и осенняя части коллекции. Новые номера всегда идут в конец.
+const newcomers=[
+ ['Снежок','Мастер снежных крепостей',2.2,3.8,7,5,2.4,410,3,'Снежная стена','Стена','Щит на 4 с. Гасит огонь на этаже.',{guard:4,ice:true},'8bd9f7 eeffff 3767a3 ef4250 fff3ac','Сугробик','сугробов'],
+ ['Пиня','Пингвинёнок на коньках',2.8,5,4,4,3.2,570,3,'Ледовая дорожка','Каток','Ускорение на 4 с и половина сил.',{rush:4,energy:.5},'386bad fff5d3 192d62 ffa334 56e7eb','Ластик','айсберга'],
+ ['Умкаша','Белый медвежонок',2.1,3.7,8,5,2.5,750,3,'Полярный сон','Сон','Четверо ближайших уснут на 4 с.',{nap:4,count:4},'b2adff fff9ee 575099 f66a9d 92ffdf','Уголёк','полярной ночи'],
+ ['Бубенчик','Звонарь на ёлке',2.4,4.2,6,4.5,2,900,3,'Золотой звон','Звон','Сбор в 4 кл. Двое уснут на 3 с.',{reach:400,nap:3,count:2},'ffa415 fff3ac a83f14 ec3651 36cb89','Звонок','курантов'],
+ ['Варя','Шерстяная варежка',2.6,4.4,6,4,1.9,1140,3,'Тёплые ладошки','Тепло','Одно сердечко и щит на 2 с.',{heal:1,guard:2},'df3666 ffcfd8 812165 72efff fff3e1','Клубочек','тёплой сказки'],
+ ['Тюля','Бутон тюльпана',2.4,4,5,4,2.6,250,3,'Первый цвет','Бутон','Сбор в 3 кл. и щит на 2 с.',{reach:300,guard:2},'fa4681 ffe4bc 922157 31c790 ffffc6','Пестик','тюльпанов'],
+ ['Снежана','Первый подснежник',2.6,4.2,5,5,1.7,380,3,'Проталинка','Оттепель','Гасит огонь. Невидимость на 3 с.',{ice:true,veil:3},'59bede f4fffa 175b9e 67de83 fffa9c','Талинка','оттепели'],
+ ['Цыпа','Смельчак из скорлупки',2.7,4.6,4,4,2.6,450,3,'Чик-чирик','Чик','Бег без усталости 4 с. Щит на 2 с.',{free:4,guard:2},'ffc12b fff39d ac5721 ff733d fffff0','Пёрышко','птенца'],
+ ['Крашенка','Художница узоров',2.2,3.9,6,5,2.2,530,3,'Акварель','Краски','Трое уснут на 3 с. Половина сил.',{nap:3,count:3,energy:.5},'a367f4 ffe9fa 602894 57ebbe ffd345','Кисточка','акварели'],
+ ['Квакси','Лягушонок из пруда',2.8,4.9,4,4,3,640,3,'Прыг-скок','Прыг','Рывок на 3 с и сбор в 3 кл.',{rush:3,reach:300},'77d940 ecffac 167955 ffa143 88f5ec','Кувшинка','лягушат'],
+ ['Точка','Божья коровка',2.5,4.5,5,4,1.9,710,3,'Семь точек','Точки','Семеро ближайших уснут на 2 с.',{nap:2,count:7},'ed344f ffe1b5 391943 6bebe2 fff5be','Пятнышко','семи точек'],
+ ['Ростик','Хранитель ростков',2.1,3.9,7,5,2.6,820,3,'Корни жизни','Корни','Одно сердечко и сбор в 2 кл.',{heal:1,reach:200},'2bb376 e2ffb6 167453 b37545 fff278','Горошинка','саженцев'],
+ ['Радужка','Облачко после ливня',2.6,4.5,6,5,2.1,930,3,'Семицвет','Дуга','Невидимость на 4 с и сбор в 3 кл.',{veil:4,reach:300},'70cef2 f7ffff 5757a3 ff658d ffe26c','Спектрик','радуги'],
+ ['Лейка','Садовая волшебница',2.3,4,7,4,2.3,1050,3,'Грибной дождик','Ливень','Гасит огонь и возвращает все силы.',{ice:true,energy:1},'28c7ba bffff1 15729c ffad4a fffff6','Капель','садов'],
+ ['Зяблик','Певец рассвета',2.7,4.8,6,4,2,1220,3,'Песня зари','Трель','Все в 5 кл. спят 4 с. Рывок на 2 с.',{nap:4,range:500,rush:2},'f57437 fff4c9 703130 3698cc fffbe8','Нотка','птичьей песни'],
+ ['Сакура','Принцесса вишен',2.6,4.5,6,4,1.5,1460,3,'Вишнёвый вихрь','Вихрь','Сбор в 5 кл. и щит на 3 с.',{reach:500,guard:3},'f469a4 ffe4ed 95225d ffc03d fffcf6','Лепесток','сакуры'],
+ ['Тыквик','Малыш с бахчи',2.2,3.8,7,5,2.8,250,3,'Страшилки','Бу!','Все в 3 кл. уснут на 4 с.',{nap:4,range:300},'ff821b ffd673 a64020 43ad61 fff2b3','Фонарик','тыквенных огней'],
+ ['Яблочка','Фея урожая',2.5,4.1,5,4,2.4,350,3,'Яблочный хруст','Хруст','Все силы и щит на 2 с.',{energy:1,guard:2},'fa3248 ffd6ab 992543 83d943 fff6ce','Червячок','урожая'],
+ ['Листик','Осенний танцор',2.7,4.8,4,4,2.2,460,3,'Ветер листьев','Ветер','4 с бега без усталости. Сбор в 2 кл.',{free:4,reach:200},'ff6033 fff092 af3039 ffb31d ffffd4','Ветерок','листопада'],
+ ['Жёлудик','Смотритель дубравы',2.1,3.8,8,5,2.9,540,3,'Дубовый шлем','Шлем','Щит на 5 с. Ближайший уснёт на 2 с.',{guard:5,nap:2,count:1},'ba6a2c ffda91 653122 76bb34 fff7ce','Шапочка','дубравы'],
+ ['Колюня','Ёжик-грибник',2.3,4.3,6,4.5,2.3,630,3,'Клубок иголок','Иголки','Щит на 3 с и ускорение на 3 с.',{guard:3,rush:3},'9e6364 ffdcab 592c46 f95452 e6f879','Иголочка','ежевики'],
+ ['Каштанка','Колючая скорлупка',2.4,4.4,6,4,2,750,3,'Зелёный панцирь','Броня','На 3 с прячется и получает щит.',{guard:3,veil:3},'9abd37 f8c58a 6a362d 35794a fff9bd','Орешек','каштанов'],
+ ['Зонтик','Друг осенних луж',2.7,4.6,5,4,2.1,810,3,'Под зонтом','Купол','Гасит огонь. Бег без усталости 5 с.',{ice:true,free:5},'6d57dc e8e4ff 3a2a82 ff7dbd ffde78','Лужица','сентября'],
+ ['Мухоморка','Лесная модница',2.3,4,7,4,1.7,970,3,'Грибной туман','Споры','Ближайшие трое спят 4 с. Щит на 2 с.',{nap:4,count:3,guard:2},'ec3846 fff0cd 89203b ffb259 fffff0','Спорик','боровиков'],
+ ['Белочка','Собирательница орехов',2.8,5,5,4,2.4,1080,3,'Припасы','Запас','Сбор в 4 кл. и полные силы.',{reach:400,energy:1},'ff8933 fff0b9 8e3625 c44038 fffefe','Шишечка','лесных троп'],
+ ['Совушка','Хранительница сумерек',2.5,4.5,6,4,1.4,1280,3,'Бесшумный полёт','Полёт','На 4 с прячется. Двое спят 3 с.',{veil:4,nap:3,count:2},'7261b5 fff1cc 3c245e ffa835 ec8eb4','Полночь','сумеречного леса'],
+ ['Грушенька','Королева компота',2.5,4.2,7,4,1.7,1450,3,'Золотой нектар','Нектар','Одно сердечко и полные силы.',{heal:1,energy:1},'d9be24 fffbaa 977014 58bd72 fffcec','Дюшес','нектара']
+];
 // Первые десять питомцев доступны всей команде. Дальше идут друзья героев в порядке магазина.
 const petDefs=[
   ['Искорка','#ffb737','Ходьба +0,3 кл/с',.3,0,0,0,0],
@@ -432,6 +537,10 @@ const petDefs=[
   ['Хохолок','#ffcd57','Силы +1 с • ходьба +0,4 кл/с',.4,0,1,0,0],
   ['Росинка','#dd93ff','Скрытнее на 0,5 кл. • бег +0,3 кл/с',0,.3,0,0,-.5]
 ];
+newcomers.forEach((g,j)=>{
+  const perk=petDefs[15+j%27].slice(2);
+  petDefs.push([g[14],'#'+g[13].split(' ')[0],...perk])
+});
 const petNames=petDefs.map(a=>a[0]),petCosts=[0,0,0,0,0,80,170,300,550,1000],
   coatNames=['Обычный','Северный','Солнечный'],petCost=k=>petCosts[k]||0,
   coatCost=k=>k===9?250:k>=10?60:40+10*k;
@@ -443,7 +552,7 @@ function hasPet(p,id,k){
   return petCost(k)?!!(p.petBag&(1<<k)):p.top>petAt[k]
 }
 function hasCoat(p,k,style){
-  return style===0||style===1&&p.petFloors[k].length>=3||style===2&&Math.floor(p.petGems/2**k)%2===1
+  return style===0||style===1&&p.petFloors[k].length>=3||style===2&&Math.floor((k<42?p.petGems:p.moreGems)/2**(k%42))%2===1
 }
 function pairPet(id,k,style){
   if(!owned(id)||!hasPet(data,id,k)||k>=0&&!hasCoat(data,k,style))return false;
@@ -591,6 +700,10 @@ const carnival=[
   [19,13,1.04,1,-34,-.03,'#ffb936','Цветы тропиков|Холодный ананас|Рейс на остров|Жёлтый коралл|Звезда тропиков|Пальмовый танец|Сад самурая|Повар острова|Патруль побережья|Райская птица|Шаман острова|Юбка из листьев|Пушистый ананас|Тропический юнга|Плед у костра|Колючий ритм|Часы на пальме|Ночная пальма|Тропики в инее|Король ананасов'],
   [5,17,.88,.92,-36,.04,'#eb7dff','Первый бутон|Утренний иней|На крыльях зари|Отблеск на воде|Летняя Венера|Фея рассвета|Шёлк зари|Утренний нектар|Дозор рассвета|Пёстрые перья|Волшебница утра|Розовые облака|Сонная куколка|Бабочка у моря|Ковёр из пыльцы|Бит восхода|Часы рассвета|Розовая ночь|Иней на крыльях|Полуденная фея']
 ];
+newcomers.forEach((g,j)=>{
+  const names='Сады|Мантия|Пилот|Волна|Комета|Фея|Шёлк|Пекарь|Страж|Крылья|Чары|Радуга|Талисман|Паруса|Оазис|Звезда|Часы|Тайна|Иней|Корона'.split('|').map(s=>s+' '+g[15]).join('|');
+  carnival.push([(j*9+2)%20,[7,11,3,17,13,9,19,1][j%8],.89+(j%5)*.032,.94+(j%4)*.03,-38-(j%6),(j%5-2)*.037,'#'+g[13].split(' ')[3],names])
+});
 carnival.forEach(([start,step,w,h,top,tilt,thread,names],j)=>{
   tailoring.push([start,step,w,h,top,tilt,thread]);
   collections.push(names.split('|'));
@@ -606,7 +719,7 @@ function design(id,look){
     const [start,step,w,h,top,tilt,thread]=tailoring[id];
     const cut=(start+(look-1)*step)%20+1;
     const hat=crownSets[id][cut-1],sleeve=cut===2?(id%2?7:0):(id*7+Math.floor(id/10)*3+[0,1,0,3,7,5,4,0,2,6,8,0,1,4,2,9,3,6,5,4,7][cut])%10;
-    const tone=id===0?cut:1+((cut-1+[0,11,2,5,16,3,19,6,7,14,9,17,8,15,12,4,10,13,1,3,17,9,5,12,1,15,4,13,19,14,7,8][id])%20);
+    const tone=id>=32?1+((cut-1+id*7)%20):id===0?cut:1+((cut-1+[0,11,2,5,16,3,19,6,7,14,9,17,8,15,12,4,10,13,1,3,17,9,5,12,1,15,4,13,19,14,7,8][id])%20);
     const [b,l,d,t,q]=dressTints[tone],p=[b,l,d,(id&&cut%3!==0)?thread:t,q];
     const s={key,id,look,cut,w,h,top,tilt,p,thread,hat,sleeve,expression:(cut*7+id*3)%11,
       name:collections[id][cut-1],fabric:patternNames[cut]};
@@ -1133,18 +1246,19 @@ const CELL_SIZE=100,NOISE=.6;
 // Пять гостей зимнего праздника и восемь летних. Их способности работают и с ледяными кристаллами, и с бутонами.
 const holidayGuests=[
   ['Ёлочка','Сосновая волшебница',2.2,3.8,7,5.5,2.4,340,3,'Гирлянда','Огни','Щит на 4 с. Рядом все спят 2 с.',{guard:4,nap:2,range:340},'16b477 caffd9 045b58 ff4766 fff49d'],
-  ['Пряник','Имбирный кондитер',2.1,3.6,6,5,2.8,560,2,'Медовый домик','Мёд','Вернёт сердечко и половину сил.',{heal:1,energy:.5},'dc873d ffdaa0 873f31 ea3f51 fff8eb'],
-  ['Рожик','Оленёнок в упряжке',2.7,4.7,4,4,3.1,760,2,'Снежные сани','Сани','5 с бега без усталости, рывок на 2 с.',{free:5,rush:2},'af653e ffe0ad 612e3c fc5156 fff7de'],
-  ['Вьюжка','Девочка из снежного шара',2.4,4.3,6,5,1.8,930,2,'Застывшее время','Стужа','Трое ближайших спят 6 секунд.',{nap:6,count:3},'6c8ce7 dfffff 424597 e64884 fcffeb'],
-  ['Бантик','Праздничный сюрприз',2.6,4.1,6,4,2.3,1050,3,'Серпантин','Ленты','Собирает в радиусе 4 кл. Щит на 3 с.',{reach:400,guard:3},'ed3771 ffe3cd 8e1c4a ffd047 fffcee'],
-  ['Арбузик','Сладкая долька',2.3,4,5,4,2.5,320,3,'Сочный заряд','Сок','Полные силы и сбор в радиусе 3 кл.',{energy:1,reach:300},'ff4668 ffc7ac b92651 40cc75 fffacc'],
-  ['Ромашка','Фея солнечного луга',2.5,3.9,5,4.5,1.8,450,3,'Хоровод цветов','Цветы','Сбор в радиусе 5 кл. Разбудит бутоны.',{reach:500},'ffbf28 fff1a6 f18722 83cf52 fffcf1'],
+  ['Пряник','Имбирный кондитер',2.1,3.6,6,5,2.8,560,3,'Медовый домик','Мёд','Вернёт сердечко и половину сил.',{heal:1,energy:.5},'dc873d ffdaa0 873f31 ea3f51 fff8eb'],
+  ['Рожик','Оленёнок в упряжке',2.7,4.7,4,4,3.1,760,3,'Снежные сани','Сани','5 с бега без усталости, рывок на 2 с.',{free:5,rush:2},'af653e ffe0ad 612e3c fc5156 fff7de'],
+  ['Вьюжка','Девочка из снежного шара',2.4,4.3,6,5,1.8,930,3,'Застывшее время','Стужа','Трое ближайших спят 6 секунд.',{nap:6,count:3},'6c8ce7 dfffff 424597 e64884 fcffeb'],
+  ['Бантик','Праздничный сюрприз',2.6,4.1,6,4,2.3,1050,2,'Серпантин','Ленты','Собирает в радиусе 4 кл. Щит на 3 с.',{reach:400,guard:3},'ed3771 ffe3cd 8e1c4a ffd047 fffcee'],
+  ['Арбузик','Сладкая долька',2.3,4,5,4,2.5,320,2,'Сочный заряд','Сок','Полные силы и сбор в радиусе 3 кл.',{energy:1,reach:300},'ff4668 ffc7ac b92651 40cc75 fffacc'],
+  ['Ромашка','Фея солнечного луга',2.5,3.9,5,4.5,1.8,450,2,'Хоровод цветов','Цветы','Сбор в радиусе 5 кл. Разбудит бутоны.',{reach:500},'ffbf28 fff1a6 f18722 83cf52 fffcf1'],
   ['Клёпка','Крабик с отмели',2.5,4.5,5,5,3,590,3,'Щёлк-клешня','Щёлк','Ближайший уснёт на 5 с. Рывок на 3 с.',{nap:5,count:1,rush:3},'f34537 ffbb89 a52c35 53e9df fff4ca'],
   ['Эскимо','Мороженое на палочке',2.1,4,7,4.5,2.1,720,3,'Ванильный снег','Иней','Гасит весь огонь. Все спят 2 с.',{nap:2,ice:true},'f275bb fff3ce b54290 57e8e0 fff9ed'],
-  ['Лайми','Цитрусовый гонщик',2.8,5,4.5,4,2.4,880,2,'Лимонадный туман','Туман','На 3 с исчезает и ускоряется.',{veil:3,rush:3},'8fd632 f5ffbd 208560 ffc633 fffff0'],
+  ['Лайми','Цитрусовый гонщик',2.8,5,4.5,4,2.4,880,3,'Лимонадный туман','Туман','На 3 с исчезает и ускоряется.',{veil:3,rush:3},'8fd632 f5ffbd 208560 ffc633 fffff0'],
   ['Парусик','Капитан бумажного флота',2.6,4.6,6,4,3.4,990,3,'Бумажная регата','Парус','Двойник манит до 5 врагов на 9 с.',{lure:true},'3699ee d8f9ff 26419c f34552 fff6dd'],
   ['Ананасик','Колючий страж острова',2.3,4,8,5,2.5,1250,3,'Колючий круг','Шипы','Щит на 5 с. Все в 5 кл. спят 3 с.',{guard:5,nap:3,range:500},'ffad24 fff7a0 b26310 2dd58a fffcdf'],
-  ['Зорька','Бабочка на рассвете',2.8,5,5,4,1.4,1490,2,'Розовый рассвет','Крылья','4 с невидимости и бега без усталости.',{veil:4,free:4},'b75ced ffdffe 552e94 ff7c50 ffffad']
+  ['Зорька','Бабочка на рассвете',2.8,5,5,4,1.4,1490,3,'Розовый рассвет','Крылья','4 с невидимости и бега без усталости.',{veil:4,free:4},'b75ced ffdffe 552e94 ff7c50 ffffad'],
+  ...newcomers
 ].map(([name,role,walk,run,endurance,refill,sight,price,hp,skill,keyName,tip,spell,palette])=>{
   const colors=palette.split(' ').map(hex=>'#'+hex);
   return {name,role,walk,run,endurance,refill,sight,price,hp,skill,keyName,tip,spell,colors,accent:colors[1],dark:colors[2]}
@@ -1186,12 +1300,13 @@ const roster=[
     skill:'Брызги лета',tip:'Полные силы и ускорение на 3 с.'},
   {name:'Песочек',role:'Горшочек с песком',walk:2.2,run:3.8,endurance:7,refill:5,sight:2,price:780,accent:'#ffdc93',dark:'#a74b27',
     skill:'Песчаный замок',tip:'Даёт щит на 6 с и гасит огонь рядом.'},
-  {name:'Морозинка',role:'Новогодняя звёздочка',walk:2.5,run:4.5,endurance:6,refill:5,sight:2,price:840,accent:'#adfaff',dark:'#6162cb',
+  {name:'Морозилка',role:'Новогодняя звёздочка',walk:2.5,run:4.5,endurance:6,refill:5,sight:2,price:840,accent:'#adfaff',dark:'#6162cb',
     skill:'Метель',tip:'Замораживает твистеров рядом на 5 с.'}
 ];
 roster.push(...holidayGuests);
-const upgradedHearts=new Set([4,5,6,7,8,9,10,13,15,16,18]),extraHeart=id=>upgradedHearts.has(id),
+const upgradedHearts=new Set([4,5,6,7,8,9,10,13,15,16]),extraHeart=id=>upgradedHearts.has(id),
   maxLife=id=>roster[id]?.hp??((id<5?3:2)+Number(extraHeart(id))),noise=id=>id===11?0:NOISE,stealth=a=>clamp(round(8-2*a.sight),0,5);
+const reducedHearts=[18,23,24,25],raisedHearts=[20,21,22,28,31];
 const stagePay=n=>16+min(12,Math.floor((n-1)/6))*8;
 const crystalPay=id=>id===6?3:2,echoRadius=()=>roster[data.who].spell?.reach||(data.who===7?300:150);
 const sleepTime=id=>id===10?6:id===0?5:STUN,chargeTime=()=>data.who===8?5:CHARGE;
@@ -1347,7 +1462,9 @@ function fitted(id,mask=data.kits[id],pal=data.pals[id]){
   }
   return statCache.get(key)
 }
-const member=()=>fitted(data.who),owned=i=>!!(data.owned&(1<<i)),num=n=>String(n).replace('.',',');
+function owns(p,i){return Number.isInteger(i)&&i>=0&&i<roster.length&&!!((i<32?p.owned:p.moreOwned)&(1<<(i%32)))}
+function unlock(p,i){const field=i<32?'owned':'moreOwned';p[field]=(p[field]|1<<(i%32))>>>0}
+const member=()=>fitted(data.who),owned=i=>owns(data,i),num=n=>String(n).replace('.',',');
 function setKit(id,mask){
   if(!owned(id)||mask&~data.bag||gearsIn(mask).length>2)return false;
   const old=member().endurance,f=active?stamina/old:data.run.energy===255?1:data.run.energy/(10*old);
@@ -1710,6 +1827,13 @@ function twin(fn){for(let sign of [-1,1]){cast(0,0,sign,1);fn(sign);back()}}
 // Эмблема героя повторяется на его питомце, застёжке костюма и кнопке силы.
 function seasonPin(id){
   const [b,l,d,t,q]=roster[id].colors;
+  if(id>=32){
+    const leaves=3+(id%5);
+    if(id<=36){for(let i=0;i<leaves;i++){cast(0,0,1,1,i*tau/leaves);line('M0 0V-12M-4 -9L0 -5L4 -9',q,2.4);back()}}
+    else if(id<48){for(let i=0;i<leaves;i++){cast(0,0,1,1,i*tau/leaves);oval(0,-7,4.7,7,b,ink,1.4);back()}}
+    else{cast(0,0,1,1,id*.67);path('M-10 9Q-14 -7 11 -12Q13 11 -10 9',b,ink,2);line('M-12 12L6 -6M-1 0L6 0',l,2);back()}
+    disc(0,0,id<48?5:3,t,ink,1.6);glint(-2,-2,3,q);return
+  }
   if(id===19){poly([0,-13,10,0,6,0,14,9,-14,9,-6,0,-10,0],b,ink,2);disc(0,-4,3,gold)}
   if(id===20){disc(0,0,12,b,ink,2);disc(0,0,8,null,q,2);disc(0,0,3,t)}
   if(id===21){twin(()=>{line('M0 8Q13 7 11 -9M9 0L5 -6',ink,6);line('M0 8Q13 7 11 -9M9 0L5 -6',gold,3)});disc(0,7,5,t,ink,2)}
@@ -1728,17 +1852,17 @@ function holidayCoat(id,p,t,f){
   const [b,l,d,trim,q]=p;
   cast(0,-29,1,1,.045*sin(t*3)+.09*f);
   const tunic=vert(-22,70,b,d,trim);
-  if(id===19||id===22||id===25||id===31){
+  if([34,36,37,38,40,44,47,49,54,55,58].includes(id)||id===19||id===22||id===25||id===31){
     for(let i=1;i>=0;i--){
       cast(0,i*17,1+i*.18,.82);
       path('M-24 -20Q-30 4 -51 22Q-42 38 -25 28Q-12 42 0 30Q12 42 25 28Q42 38 51 22Q28 4 24 -20Z',i?tunic:id===25?q:l,ink,3);
       for(let j=-1;j<2;j++)disc(j*28,22,4,i?q:trim);back()
     }
-  }else if(id===20){
+  }else if([20,32,33,39,41,46,48,51,52,56].includes(id)){
     box(-31,-22,62,70,21,b,ink,4);line('M-26 27Q-20 18 -13 27T0 27T13 27T26 27',q,4);disc(0,12,6,trim,ink,2)
   }else if(id===23){
     box(-34,-21,68,64,7,b,ink,4);box(-7,-12,14,54,1,trim);line('M-30 28H30',trim,7)
-  }else if([24,26,28,29].includes(id)){
+  }else if([24,26,28,29,43,45,50,53].includes(id)){
     box(-32,-22,64,67,17,id===29?q:l,ink,4);
     for(let j=0;j<3;j++)line('M-30 '+(j*12)+'h60',id===29?b:trim,6);
     path('M-34 25Q0 33 34 25L38 44L4 43L0 37L-4 43L-38 44Z',d,ink,3)
@@ -1747,13 +1871,123 @@ function holidayCoat(id,p,t,f){
     line('M-35 22Q0 41 35 22',q,5);
     twin(()=>line('M17 7V19',l,4))
   }
-  if([19,21,22,23,27,29].includes(id)){
+  if([19,21,22,23,27,29,32,33,34,36,42,45,49,51,56,57].includes(id)){
     path('M-37 -11Q0 1 37 -11L31 5Q0 15 -31 5Z',trim,ink,3);
     twin(()=>line('M18 -3L15 5',q,3))
   }
   cast(0,14,.91);seasonPin(id);back();back()
 }
+function yearFace(id,p){
+  const [b,l,d,t,q]=p,glaze=vert(-68,124,l,b,d),soft=vert(-50,110,white,l,b),leaf='#61bd41';
+  const base=(paint=glaze,w=70,h=60)=>oval(0,-3,w,h,paint,ink,5);
+  const mask=(paint=l)=>oval(0,7,56,43,paint);
+  const stem=(paint=t)=>{line('M0 -49Q-9 -80 9 -87',ink,12);line('M0 -49Q-9 -80 9 -87','#925331',6);leafArt(1,-64,51,.88,paint,'#258858')};
+  const berries=()=>{leafArt(41,-50,37,-.26,leaf,'#177c50');leafArt(37,-52,42,1.08,leaf,'#177c50');for(let i=0;i<3;i++){disc(31+i*10,-46-(i%2)*10,9,'#fe3553',ink,2.4);disc(28+i*10,-49-(i%2)*10,3,white)}};
+  const feather=()=>{path('M-16 -46Q-43 -91 -6 -68Q-2 -100 16 -78Q23 -67 12 -52Z',b,ink,4)};
+  const flower=(x,y,n,pet,core=q,r=14)=>{cast(x,y,r/14);for(let i=0;i<n;i++){cast(0,0,1,1,i*tau/n);oval(0,-9,6.8,9,pet,ink,1.8);back()}disc(0,0,6,core,ink,2);back()};
+  const rim=(s,v,w)=>{line(s,ink,w+7);line(s,v,w)};
+  if(id===32){
+    base(soft);cast(-7,-57,1,1,-.16);box(-32,-40,64,41,9,d,ink,4);box(-32,-20,64,19,3,t);box(-47,-5,94,12,6,d,ink,4);back();
+    berries();twin(()=>{for(let j=0;j<2;j++)disc(47+j*6,7-j*4,2,d)})
+  }else if(id===33){
+    feather();base(vert(-59,110,b,d),69,63);
+    path('M0 -18C-38 -72 -74 -7 -50 28Q0 77 50 28C74 -7 38 -72 0 -18Z',l);
+    twin(()=>{box(56,-15,21,45,9,t,ink,4);disc(67,7,6,q)});
+    rim('M-65 -12Q-55 -106 24 -77Q60 -65 65 -14',t,9)
+  }else if(id===34){
+    twin(()=>{disc(52,-49,26,l,ink,5);disc(52,-49,15,t)});
+    base(soft,77,62);oval(0,23,26,19,white);outfitStar(39,-45,15,t,ink);glint(37,-48,5,q)
+  }else if(id===35){
+    disc(0,-72,17,null,ink,14);disc(0,-72,17,null,b,8);disc(0,48,17,d,ink,4);
+    path('M-80 32Q-64 17 -61 -20C-56 -89 56 -89 61 -20Q64 17 80 32Z',glaze,ink,5);
+    oval(0,3,55,36,l);box(-84,28,168,18,8,b,ink,4);line('M-71 35H70',q,3);
+    twin(()=>path('M0 -55Q64 -95 52 -50Q56 -27 0 -50Z',t,ink,4));disc(0,-53,12,t,ink,3)
+  }else if(id===36){
+    path('M-63 25L-66 -32C-67 -112 60 -109 59 -38C89 -69 109 -24 74 9L55 36Z',glaze,ink,5);
+    mask(l);box(-66,33,132,25,10,t,ink,4);
+    for(let i=-5;i<=5;i++)line('M'+i*11+' 38v13',d,2);
+    line('M-53 -39L-38 -51L-20 -39L-2 -51L16 -39L35 -51L52 -39',q,5)
+  }else if(id===37){
+    twin(()=>leafArt(32,46,74,1.06,leaf,'#139056'));
+    path('M-64 -72L-32 -47L0 -87L29 -46L66 -77Q92 57 0 56Q-94 55 -64 -72Z',glaze,ink,5);mask();
+    twin(()=>line('M62 6Q60 -27 31 -48',d,3));disc(-42,-39,6,q)
+  }else if(id===38){
+    rim('M0 -44Q0 -102 47 -94',t,7);leafArt(9,-73,48,1.38,t,'#297b46');base(glaze,62,55);mask();
+    for(let i=-1;i<=1;i++){cast(0,-70,1,1,-.97*i);path('M0 0Q-39 16 -4 49Q41 32 0 0',vert(0,52,l,white,b),ink,4);back()}
+    oval(0,-68,19,10,t,ink,3)
+  }else if(id===39){
+    feather();base(glaze);twin(()=>oval(49,20,13,9,t));mask();
+    path('M-71 18L-48 38L-30 27L-8 43L18 31L37 40L68 20Q51 72 -6 60Q-64 60 -71 18Z',q,ink,4)
+  }else if(id===40){
+    path('M0 -89C-48 -90 -98 17 -46 47Q0 71 46 47C98 17 48 -90 0 -89Z',glaze,ink,5);mask();
+    line('M-43 -46L-32 -58L-17 -46L0 -58L16 -46L32 -58L43 -46',t,6);
+    for(let j=-2;j<=2;j++)disc(20*j,42-abs(j)*3,5,q,ink,1.7);flower(38,-52,6,q,t)
+  }else if(id===41){
+    twin(()=>{disc(43,-39,31,b,ink,4);disc(43,-43,18,l)});
+    base(vert(-43,110,b,l),78,52);mask();
+    twin(()=>disc(7,-14,2.4,d));flower(-51,-56,6,q,t,17)
+  }else if(id===42){
+    twin(()=>{rim('M16 -42Q35 -100 63 -78',d,4);disc(63,-78,9,b,ink,3)});
+    base(glaze,75,65);line('M0 -65V-22',d,4);twin(()=>{disc(31,-44,10,d);disc(58,-21,8,d);disc(63,12,6,d)});
+    oval(0,10,57,46,l,d,4);flower(0,-46,5,q,t,10)
+  }else if(id===43){
+    twin(()=>leafArt(0,-50,76,1,leaf,d));base(soft,61,57);
+    path('M-60 34H60L46 59H-46Z',t,ink,4);box(-67,32,134,13,6,t,ink,4);disc(0,51,4,q)
+  }else if(id===44){
+    for(let i=0;i<4;i++)line('M-'+(78-10*i)+' 0A'+(78-10*i)+' '+(92-10*i)+' 0 0 1 '+(78-10*i)+' 0',[t,q,'#5bf5a6',d][i],12);
+    path('M-58 43C-104 42 -102 -14 -66 -18Q-50 -54 -26 -44Q0 -73 31 -44Q65 -55 67 -17C110 -7 91 45 63 44Q31 67 0 50Q-32 71 -58 43Z',soft,ink,5);
+    outfitStar(-57,-35,14,q,ink)
+  }else if(id===45){
+    rim('M48 -37C106 -60 113 21 51 24',b,14);
+    path('M-49 -7L-84 -51L-96 -37L-58 28Z',glaze,ink,4);oval(-90,-45,9,19,t,ink,4,.8);
+    box(-60,-49,120,101,21,glaze,ink,5);box(-66,-58,132,19,8,b,ink,4);mask();
+    flower(38,-54,5,q,t,19);twin(()=>line('M39 39H47',q,4))
+  }else if(id===46){
+    feather();base(vert(-55,110,t,d),68,60);oval(0,17,59,40,b);
+    twin(()=>{oval(26,3,28,34,l);line('M37 -32L55 -42',l,5)});line('M0 -41V-29',q,6)
+  }else if(id===47){
+    for(let i=0;i<5;i++){cast(0,-4,1,1,i*tau/5);path('M0 -18Q-69 -52 -20 -86L0 -74L20 -86Q69 -52 0 -18Z',vert(-88,67,l,b,d),ink,4);back()}
+    base(l,57,46);flower(-46,-44,5,q,t,16);flower(52,-30,5,white,t,12)
+  }else if(id===48){
+    stem();for(let j=-2;j<=2;j++)oval(j*23,0,36,60-abs(j)*6,glaze,ink,4);mask();
+    line('M-12 -41Q0 -27 12 -41',d,3)
+  }else if(id===49){
+    stem();path('M0 -55C-75 -95 -95 -3 -46 47Q-30 61 0 53Q38 70 60 33C88 -18 60 -88 0 -55Z',glaze,ink,5);mask();
+    oval(-44,-36,12,6,q,null,0,-.8)
+  }else if(id===50){
+    poly([0,-96,21,-62,64,-83,59,-42,96,-45,80,-13,95,0,49,26,61,50,0,42,-61,50,-49,26,-95,0,-80,-13,-96,-45,-59,-42,-64,-83,-21,-62],glaze,ink,4);
+    twin(()=>line('M0 21L50 -65M0 21L80 -29',d,3));base(l,56,47)
+  }else if(id===51){
+    base(glaze,61,61);mask();stem();
+    path('M-69 -25Q-69 -111 57 -62L70 -27Q0 -20 -69 -25',vert(-81,59,b,d),ink,4);
+    for(let j=-2;j<=2;j++){cast(j*21,-58+abs(j)*5);line('M-8 -3L0 6L8 -3M-8 8L0 17L8 8',l,3);back()}
+  }else if(id===52||id===53){
+    const spines=[];for(let i=0;i<32;i++){const a=i*tau/32,r=i%2?70:93;spines.push(r*sin(a),-.8*r*cos(a)-12)}
+    poly(spines,id===52?d:b,ink,4);base(id===52?glaze:t,67,58);mask(id===52?l:'#ffe2a2');
+    if(id===52){disc(-33,-65,19,t,ink,4);leafArt(-34,-80,31,.81,leaf,'#20894d')}
+    else{path('M-51 -21Q0 -31 0 -70Q14 -29 51 -17Q0 -28 -51 -21',d,ink,3);line('M-9 -45L0 -56L10 -44',l,3)}
+  }else if(id===54||id===55){
+    base(id===54?soft:l,64,56);
+    if(id===54){
+      rim('M0 -63V-90',q,7);
+      path('M-92 -18Q0 -153 92 -18Q69 -34 48 -18Q25 -39 0 -18Q-25 -39 -48 -18Q-69 -34 -92 -18Z',glaze,ink,5);
+      twin(()=>path('M0 -81Q35 -66 48 -18Q25 -39 0 -18Z',t,ink,3))
+    }else{
+      path('M-88 -30Q-70 -91 0 -88Q76 -90 88 -30Q95 -7 50 -23Q0 -30 -50 -23Q-95 -7 -88 -30',glaze,ink,5);
+      for(const [x,y,r] of [[-57,-42,10],[-21,-68,13],[15,-45,11],[48,-61,8],[66,-35,6]])disc(x,y,r,q)
+    }
+  }else if(id===56||id===57){
+    twin(()=>{path('M15 -43L62 -84L60 -59L75 -65L58 -20Z',b,ink,4);poly([36,-47,56,-64,51,-37],t)});
+    base(glaze,73,58);
+    if(id===57){twin(()=>{disc(29,3,33,l,d,3);line('M10 -30L44 -45',q,5)});poly([-9,-44,0,-49,9,-44,0,-34],q)}
+    else{mask();twin(()=>{oval(53,15,16,19,l);line('M13 -53L8 -39',d,4)})}
+  }else{
+    stem();path('M0 -73Q35 -73 42 -36C115 38 40 56 0 55C-40 56 -115 38 -42 -36Q-35 -73 0 -73Z',glaze,ink,4);
+    mask();flower(-33,-54,6,q,t,16)
+  }
+}
 function holidayFace(id,p){
+  if(id>=32)return yearFace(id,p);
   const [b,l,d,t,q]=p,fruit=vert(-68,125,l,b,d),cream='#fff0c8',pine='#159966';
   const bead=(x,y,r,f)=>{disc(x,y,r,f,ink,2.4);disc(x-2,y-2,r*.31,white)};
   const rim=(s,c,w)=>{line(s,ink,w+6);line(s,c,w)};
@@ -1948,7 +2182,7 @@ function rareEyes(id,p,t,joy){
     cast(id===9?32:26,v);
     if(joy||(t+id*.43)%3.56<.13)line('M-10 3Q0 -10 10 3',eye,4);
     else{
-      if(id===5||id===7||id===11||[22,23,25,26,31].includes(id))line('M6 -3L15 -11M8 3L17 -2',eye,3);
+      if(id===5||id===7||id===11||[22,23,25,26,31,36,37,40,42,44,47,49,54,55,58].includes(id))line('M6 -3L15 -11M8 3L17 -2',eye,3);
       oval(0,0,11,15,eye);oval(0,2,7,10,darkFace?'#0c1937':'#292044');
       disc(-4,-6,4.7,white);disc(4,5,2.5,white)
     }
@@ -1956,11 +2190,11 @@ function rareEyes(id,p,t,joy){
   });
   const col=darkFace?white:ink;
   cast(0,id===9?26:v+12);
-  if(id===21){disc(0,0,9,'#ff4245',ink,2.4);disc(-3,-3,3,white);line('M0 9Q9 20 16 11M0 9Q-9 20 -16 11',ink,2.5)}else if(id===12){
+  if(id===21){disc(0,0,9,'#ff4245',ink,2.4);disc(-3,-3,3,white);line('M0 9Q9 20 16 11M0 9Q-9 20 -16 11',ink,2.5)}else if([12,33,39,46,57].includes(id)){
     path('M-10 -5Q0 -14 10 -5L0 6Z',gold,ink,2.6)
-  }else if(id===11||id===5||id===21){
+  }else if([5,11,34,52,56].includes(id)){
     poly([-6,-3,6,-3,0,3],'#fe8caa',col,1.3);line('M0 3Q-4 12 -11 6M0 3Q4 12 11 6',col,3)
-  }else if(joy||[19,24,26,28,30].includes(id))path('M-10 0Q0 3 10 0Q1 20 -10 0','#ff6e96',col,3);
+  }else if(joy||[19,24,26,28,30,35,38,41,43,48,50,54].includes(id))path('M-10 0Q0 3 10 0Q1 20 -10 0','#ff6e96',col,3);
   else line('M-8 2Q0 11 8 2',col,3);
   back()
 }
@@ -1968,7 +2202,7 @@ function rareFriend(id,x,y,h,t,walk,face,magic,running,look){
   const k=h/248,bob=sin(3*t),f=walk*sin(t*(running?21:13)),suit=design(id,look),p=suit?.p||rareTints[id-5];
   const [b,l,d,trim,q]=p,slot=id+(look===data.looks[id]?0:roster.length);
   if(friendSprites[slot]?.look!==look)friendSprites[slot]={look,face:sprite(-106,-110,212,180,()=>rareFace(id,p),1.7)};
-  const fly=id===6||id===10||id===31;
+  const fly=id===6||id===10||[31,42,44,46,57].includes(id);
   cast(x,y,k*face,k);
   if(!fly)twin(w=>{
     cast(20+f*10,-10-max(0,f*w)*(running?20:12),1,1,f*.19);
@@ -2005,6 +2239,17 @@ function rareFriend(id,x,y,h,t,walk,face,magic,running,look){
     const s='M0 0Q-16 31 1 '+(n%2?54:64);
     line(s,ink,15);line(s,n%2?trim:l,9);glint(0,n%2?53:63,5);back()
   }
+  if(id===56){
+    cast(-8,-11,1,1,.11*sin(t*4)+.09*f);
+    path('M-10 10Q-99 24 -96 -43C-90 -121 -7 -84 -38 -48Q-50 -40 -62 -57Q-65 -43 -20 -34Z',vert(-88,101,l,b,d),ink,4);
+    line('M-16 -3Q-83 5 -82 -45Q-80 -79 -56 -64',q,7);back()
+  }
+  if([33,39,42,46,57].includes(id))twin(()=>{
+    cast(26,-33,1,1,sin(t*(id===42?17:7))*.28+.19*f);
+    path('M0 -7Q32 -46 65 -33Q65 -24 51 -17L61 -16Q49 4 43 2L50 9Q20 36 0 -7Z',vert(-30,56,l,b,d),ink,4);
+    line('M10 0L40 -14',q,4);if(id===42)disc(42,-22,7,d);back()
+  });
+  if([37,38,43,47,50,58].includes(id))twin(()=>leafArt(14,-15,54,1.36+.2*sin(t*4),'#a6ef68','#258d55'));
   if(id===31)twin(()=>{
     cast(8,-38,.86+.18*sin(t*9),1,magic*-.4+sin(t*8)*.1);
     path('M7 10C129 -154 135 -33 81 4C143 49 53 89 7 10Z',vert(-82,141,b,d,trim),ink,5);
@@ -2206,8 +2451,70 @@ function entryShop(x,y,w,h){
   coin(x+w-69,y+h*.51,14);
   text(data.coins,x+w-34,y+h*.5,20,white,'',0,900,'center',42);hit(x+w/2,y+h/2,w,h+6,openShop)
 }
+const sections=[
+ ['Все герои',0,'#86f9d3'],['Обычные',1,'#c7a6ff'],['Главное',12,'#ffadd1'],
+ ['Зима',33,'#90deff'],['Весна',37,'#a1f596'],['Лето',15,'#ffdf71'],['Осень',48,'#ffac72']
+];
+let group=0,groupFrom='shop';
+function membersIn(section){
+  if(section>=3)return festivalRewards[[1,2,0,3][section-3]].filter(id=>id<roster.length);
+  return roster.map((_,i)=>i).filter(i=>!section||(section===1?i<15&&maxLife(i)>2:maxLife(i)===2))
+}
+function selectedList(id){
+  const list=membersIn(group);
+  if(list.includes(id))return list;
+  group=0;return membersIn(0)
+}
+function moveShop(d){
+  const list=selectedList(shopIndex);browse(list[(list.indexOf(shopIndex)+d+list.length)%list.length])
+}
+function gallery(w,h,wide,ward,draw){
+  modal(w,h+67,()=>{
+    marketBar(w,h+67,wide,ward);
+    const id=ward?wardHero:shopIndex,list=selectedList(id),y=-h/2+90;
+    const [label,,tint]=sections[group],span=wide?660:438;
+    box(-span/2,y-26,span,53,18,'#0a2941',tint,2);
+    for(let i=0;i<4;i++)box(-span/2+18+13*(i%2),y-11+13*(i>>1),10,10,3,tint);
+    text('Разделы',-span/2+57,y,21,tint,'',0,800,'left');
+    text(label+'  ·  '+list.length,54,y,24,white,'',0,900,'center',201);
+    cast(span/2-29,y);line('M-8 -3L0 5L8 -3',tint,4);back();
+    hit(0,y,span,60,()=>{groupFrom=mode;show('groups')});
+    const first=buttons.length;
+    cast(0,33.5);draw();back();
+    for(let i=first;i<buttons.length;i++)buttons[i].y+=33.5
+  })
+}
+function groupPanel(){
+  const wide=W-padL-padR>(H-padT-padB)*1.24,cols=wide?3:2,w=wide?852:524,h=wide?505:744;
+  modal(w,h,()=>{
+    const top=-h/2;
+    text('Разделы героев',-10,top+49,32,mint,ink,4,900);
+    circleButton(w/2-48,top+48,'close',()=>show(groupFrom),27);
+    function choose(i){
+      const inWard=groupFrom==='ward',id=inWard?wardHero:shopIndex;
+      group=i;
+      const list=membersIn(i),next=list.includes(id)?id:list[0];
+      show(groupFrom);if(inWard)pickWardHero(next);else browse(next)
+    }
+    badgeButton(0,top+118,w-70,59,null,'Все герои  ·  '+roster.length,()=>choose(0),group===0);
+    for(let i=1;i<sections.length;i++){
+      const [name,id,tint]=sections[i],count=membersIn(i).length;
+      const width=wide?253:222,height=wide?134:164,x=(i-1-(cols-1)/2-Math.floor((i-1)/cols)*cols)*(width+14);
+      const y=top+(wide?235:253)+Math.floor((i-1)/cols)*(height+15);
+      box(x-width/2,y-height/2,width,height,26,group===i?'#136a69':'#092c43',group===i?gold:tint,group===i?4:2);
+      light(x-50,y-10,75,tint+'49');
+      gardenFriend(id,x-54,y+(wide?56:61),wide?111:119,clock+i,0,1,.04);
+      text(name,x+51,y-22,wide?26:24,tint,ink,3,900,'center',width-117);
+      if(i===2){for(let j of [-1,1])icon('heart',x+49+13*j,y+6,.87,'#ff7186')}
+      text(count+' '+(count===1?'герой':count<5?'героя':'героев'),x+49,y+(i===2?34:14),20,white,'',0,750,'center',width-119);
+      hit(x,y,width,height,()=>choose(i))
+    }
+    text('В сезонах собраны герои с любым числом сердец',0,h/2-32,18,'#d7f5ff','',0,700,'center',w-46)
+  })
+}
 function openShop(){
   shopOrigin=mode;shopIndex=data.who===0&&!owned(2)?2:data.who;
+  group=0;
   shopToast='';shopToastTime=0;shopBounce=clock;shopLock=0;show('shop')
 }
 function browse(i){
@@ -2229,7 +2536,7 @@ function shopAction(){
   const readyAt=performance.now()+320;
   ask('Купить за '+a.price+' монет?',[a.name+' присоединится к команде.','После покупки останется '+(data.coins-a.price)+' мон.','Героя можно менять в магазине.'],'Купить и выбрать',()=>{
     if(performance.now()<readyAt||mode!=='confirm'||owned(idx)||data.coins<a.price)return;
-    data.coins-=a.price;data.owned=(data.owned|1<<idx)>>>0;selectMember(idx);
+    data.coins-=a.price;unlock(data,idx);selectMember(idx);
     show('shop');shopBounce=clock;shopLock=clock+.48;sfx('win');
     shopToast=a.name+' в команде!';shopToastTime=clock+2.2
   })
@@ -2249,16 +2556,16 @@ function previewMedallion(i,x,y,r,inWard=false){
   hit(x,y,r*2+9,r*2+10,()=>inWard?pickWardHero(i):browse(i))
 }
 function rosterRow(current,x,y,ward=false){
-  const first=Math.floor(current/4)*4;
-  const count=min(4,roster.length-first);
-  for(let n=0;n<count;n++)previewMedallion(first+n,x+(n-(count-1)/2)*75,y,31,ward);
+  const ids=selectedList(current),first=Math.floor(ids.indexOf(current)/4)*4;
+  const count=min(4,ids.length-first);
+  for(let n=0;n<count;n++)previewMedallion(ids[first+n],x+(n-(count-1)/2)*75,y,31,ward);
   for(let side of [-1,1]){
     let u=x+side*185;
     disc(u,y,27,'#0e334c','#83d5cd',2);
     cast(u,y,side,1);line('M-10 -9L-1 0L-10 9M1 -9L10 0L1 9',white,3.8);back();
     hit(u,y,62,65,()=>{
-      const pages=Math.ceil(roster.length/4),next=4*((first/4+side+pages)%pages);
-      buttons=[];if(ward)pickWardHero(next);else browse(next)
+      const pages=Math.ceil(ids.length/4),next=4*((first/4+side+pages)%pages);
+      buttons=[];if(ward)pickWardHero(ids[next]);else browse(ids[next])
     })
   }
 }
@@ -2268,8 +2575,8 @@ function shopCard(){
   const x=wide?-241:0,y=wide?42:-174,artH=wide?199:150;
   const right=wide?198:0;
   let t=clock-shopBounce;
-  modal(w,h,()=>{
-    marketBar(w,h,wide,false);
+  gallery(w,h,wide,false,()=>{
+
     cast(x,y);
     light(0,-artH*.47,artH*.77,a.accent+'72');
     oval(0,2,artH*.51,14,'#071e32',a.accent,2);
@@ -2281,11 +2588,11 @@ function shopCard(){
     let bounce=t<.42?sin(t/.42*pi):0;
     gardenFriend(idx,0,-12*bounce,artH,clock+.62,.1+.45*bounce,1,bounce);
     back();
-    arrows(y-artH*.46,wide?158:159,()=>browse(idx-1),()=>browse(idx+1),x);
+    arrows(y-artH*.46,wide?158:159,()=>moveShop(-1),()=>moveShop(1),x);
     const ny=y+(wide?35:31);
     text(a.name,x,ny,wide?34:30,a.accent,ink,5,900,'center',173);
     for(let i=0;i<maxLife(idx);i++)icon('heart',x-147+26*(i-(maxLife(idx)-1)*.5),ny,.86,'#ff7388');
-    text((idx+1)+' / '+roster.length,x+149,ny,20,white);
+    const list=selectedList(idx);text((list.indexOf(idx)+1)+' / '+list.length,x+149,ny,20,white);
     if(wide)text(a.role,x,y+69,21,'#d9fff0','',0,700);
     rosterRow(idx,x,wide?180:-76);
     let row=wide?-143:-12,step=wide?37:36;
@@ -2312,7 +2619,7 @@ function shopCard(){
     let action=wide?184:318;
     const label=bought?(selected?(shopOrigin==='pause'?'В игру':'Играть'):'Выбрать и играть'):possible?'Купить за '+a.price+' монет':a.price+' монет • Нужно ещё '+(a.price-data.coins);
     button(right,action,382,62,label,shopAction,bought||possible);
-    let msg=shopToastTime>clock?shopToast:!bought&&idx>=19?'В событиях • '+eventGoals[festivalRewards[+(idx<24)].indexOf(idx)]+(idx<24?' снежинок':' лучиков'):data.run.part===1&&!selected?'Смена героя • этаж не зачтётся для скина':data.pals[idx]>=0?'С питомцем • '+petNames[data.pals[idx]]+(data.kits[idx]?' и предметами':''):data.kits[idx]?'С учётом предметов • '+gearsIn(data.kits[idx]).map(i=>gearList[i].name).join(' + '):'Кристалл +'+crystalPay(idx)+'   •   Тайник +5   •   Этаж +'+(data.run.n===LAST&&!(data.crowns&(1<<data.hard))?1000:stagePay(data.run.n));
+    let msg=shopToastTime>clock?shopToast:!bought&&idx>=15?eventTip(idx):data.run.part===1&&!selected?'Смена героя • этаж не зачтётся для скина':data.pals[idx]>=0?'С питомцем • '+petNames[data.pals[idx]]+(data.kits[idx]?' и предметами':''):data.kits[idx]?'С учётом предметов • '+gearsIn(data.kits[idx]).map(i=>gearList[i].name).join(' + '):'Кристалл +'+crystalPay(idx)+'   •   Тайник +5   •   Этаж +'+(data.run.n===LAST&&!(data.crowns&(1<<data.hard))?1000:stagePay(data.run.n));
     text(msg,right,wide?234:375,wide?18:20,shopToastTime>clock?mint:'#ffe69f','',0,700,'center',425)
   })
 }
@@ -3140,8 +3447,28 @@ function rollDay(){
   data.day=newDay(date,(d.plan+gap)%dailyPlans.length,+(gap===1&&dayCount(d)>=4));
   dailyUntil=dailyPlus=0;return true
 }
-const festivalRewards=[[15,16,17,24,25,26,27,28,29,30,31],[100,200,18,19,20,21,22,23]];
-const eventGoals=[15,45,90,135,190,255,330,415,510,615,730];
+const festivalRewards=[
+ [15,16,17,24,25,26,27,28,29,30,31],
+ [100,200,18,19,20,21,22,23,32,33,34,35,36],
+ [37,38,39,40,41,42,43,44,45,46,47],
+ [48,49,50,51,52,53,54,55,56,57,58]
+];
+const seasonNames=['Лето','Зима','Весна','Осень'],seasonColors=['#ffdb68','#a1ebff','#9effb9','#ffaf70'];
+function eventTip(id){
+  const k=festivalRewards.findIndex(ids=>ids.includes(id)),cost=eventGoals[festivalRewards[k].indexOf(id)];
+  return 'События • '+seasonNames[k]+' • '+cost+[' лучиков',' снежинок',' цветков',' листочков'][k]
+}
+function seasonToken(k,x,y,r){
+  cast(x,y,r/12,r/12);
+  if(k===2){
+    for(let i=0;i<5;i++){cast(0,0,1,1,i*tau/5);oval(0,-7,4.6,6,'#ffb8e4');back()}
+    disc(0,0,5,gold)
+  }else{
+    path('M-10 9Q-14 -7 11 -12Q13 11 -10 9','#ff8d48');line('M-12 12L6 -6M-1 0L6 0','#ffdd8a',2)
+  }
+  back()
+}
+const eventGoals=[15,45,90,135,190,255,330,415,510,615,730,850,990];
 const seasonMax=k=>eventGoals[festivalRewards[k].length-1];
 function rewardPage(k){
   const next=festivalRewards[k].findIndex((_,i)=>data.fest[k]<eventGoals[i]);
@@ -3153,7 +3480,7 @@ function festivalPoints(value){
   eventGoals.forEach((g,i)=>{
     if(i>=festivalRewards[k].length||old>=g||total<g)return;
     const id=festivalRewards[k][i],newFriend=id<roster.length&&!owned(id);
-    if(newFriend)data.owned=(data.owned|1<<id)>>>0;else earn(id>=100?id:roster[id].price);
+    if(newFriend)unlock(data,id);else earn(id>=100?id:roster[id].price);
     hint(newFriend?'Новый герой • '+roster[id].name+'!':'Праздничные монеты +'+(id>=100?id:roster[id].price),3);sfx('win')
   })
 }
@@ -3187,7 +3514,7 @@ function dailyEvent(event,amount=1,cooperative=false){
   return pay
 }
 function blank(){
-  return {season:0,fest:[0,0],hard:0,crowns:0,hardTop:1,day:newDay(),team:1,player:0,seats:[0,0,0,0],packs:Array.from({length:roster.length*4},()=>[]),top:1,medals:Array(36).fill(0),pet:-1,run:blankRun(1,0,0),started:false,owned:1,who:0,coins:15,
+  return {season:0,fest:[0,0,0,0],moreOwned:0,moreGems:0,hard:0,crowns:0,hardTop:1,day:newDay(),team:1,player:0,seats:[0,0,0,0],packs:Array.from({length:roster.length*4},()=>[]),top:1,medals:Array(36).fill(0),pet:-1,run:blankRun(1,0,0),started:false,owned:1,who:0,coins:15,
     pals:roster.map(()=>-1),coats:petDefs.map(()=>0),petBag:0,petGems:0,petFloors:petDefs.map(()=>[]),
     floors:roster.map(()=>[]),kept:roster.map(()=>0),looks:Array(roster.length).fill(0),bought:Array(roster.length).fill(0),kits:Array(roster.length).fill(0),bag:1}
 }
@@ -3202,7 +3529,7 @@ function seal(s){
   return [15,10,5,0].map(k=>base32[(n>>k)&31]).join('')
 }
 // Для старых кодов воспроизводим исходную запись, чтобы проверить её до переноса.
-function encode(p,version=13){
+function encode(p,version=14){
   const legacy=version===2||version===true;
   let bits='';
   function put(n,k){bits+=n.toString(2).padStart(k,'0')}
@@ -3211,11 +3538,11 @@ function encode(p,version=13){
   let r=p.run;
   put(r.x,version>=11?13:11);put(r.y,version>=11?13:11);put(r.mask,version>=11?gemCount(r.n):version>=9?min(39,r.n+3):7);put(r.heart-1,2);put(r.flaw,1);put(r.star,1);
   put(r.bells,2);put(r.thaw,7);put(r.loot,6);put(r.cool,3);put(r.shield,3);put(r.boost,3);put(r.stun,3);
-  if(!legacy){put(p.coins,20);put(p.owned>>>0,version>=13?32:version>=11?19:version>=9?13:version>=5?12:5);put(p.who,version>=11?5:version>=5?4:3);put(r.energy,8);put(r.skill,6)}
+  if(!legacy){put(p.coins,20);put(p.owned>>>0,version>=13?32:version>=11?19:version>=9?13:version>=5?12:5);if(version>=14)put(p.moreOwned,27);put(p.who,version>=14?6:version>=11?5:version>=5?4:3);put(r.energy,8);put(r.skill,6)}
   if(version>=4){
     put(p.bag,version>=12?30:8);if(version>=12)put(+!!p.wardrobeGift,1);if(version>=6)put(r.part,2);
-    for(let i=0;i<(version>=13?32:version>=11?19:version>=9?13:version===4?5:12);i++){
-      if(version>=5&&!(p.owned&(1<<i)))continue;
+    for(let i=0;i<(version>=14?59:version>=13?32:version>=11?19:version>=9?13:version===4?5:12);i++){
+      if(version>=5&&!(owns(p,i)))continue;
       if(i)put(p.looks[i],5);
       put(p.bought[i],10);put(p.kits[i],version>=12?30:8);
       if(version>=6){
@@ -3234,8 +3561,9 @@ function encode(p,version=13){
   }
   if(version>=7){
     put(r.petSwap,1);put(p.petBag>>5,5);put(p.petGems,version>=13?42:version>=11?29:version>=9?23:22);
-    for(let i=0;i<roster.length;i++)if(p.owned&(1<<i))put(p.pals[i]+1,version>=13?6:5);
-    for(let k=0;k<(version>=13?42:version>=11?29:version>=9?23:22);k++){
+    if(version>=14)put(p.moreGems,27);
+    for(let i=0;i<roster.length;i++)if(owns(p,i))put(p.pals[i]+1,version>=14?7:version>=13?6:5);
+    for(let k=0;k<(version>=14?69:version>=13?42:version>=11?29:version>=9?23:22);k++){
       const list=p.petFloors[k];put(+(!!list.length||!!p.coats[k]),1);
       if(list.length||p.coats[k]){
         put(p.coats[k],2);put(list.length,2);
@@ -3250,24 +3578,24 @@ function encode(p,version=13){
   }
   if(version>=9){
     put(p.team-1,2);put(p.player,2);put(r.redWait,6);
-    for(let j=0;j<4;j++)put(j===p.player?p.who:p.seats[j],version>=11?5:4);
+    for(let j=0;j<4;j++)put(j===p.player?p.who:p.seats[j],version>=14?6:version>=11?5:4);
     const packs=p.packs.map((a,i)=>[i,a]).filter(([,a])=>a.length);
     put(packs.length,version>=13?8:version>=11?7:6);
-    for(let [i,a] of packs){put(i,version>=11?7:6);put(a.length,3);for(let t of a)put(t,3)}
+    for(let [i,a] of packs){put(i,version>=14?8:version>=11?7:6);put(a.length,3);for(let t of a)put(t,3)}
     for(let j=0;j<(version>=11?stockSpots(r.n):min(45,oldStock(r.n)));j++)put(r.taken[j]||0,version<11&&r.n>36?7:1);
     put(r.drops.length,6);
-    for(let o of r.drops){put(o.x,version>=11?13:11);put(o.y,version>=11?13:11);put(o.type,3);put(o.by,version>=11?7:6)}
+    for(let o of r.drops){put(o.x,version>=11?13:11);put(o.y,version>=11?13:11);put(o.type,3);put(o.by,version>=14?8:version>=11?7:6)}
   }
   if(version>=10)put(runLimit(p),12);
-  if(version>=11){put(+p.hard,1);put(p.crowns,2);put(p.hardTop,7);put(p.season,1);for(let n of p.fest)put(n,version>=13?10:7)}
+  if(version>=11){put(+p.hard,1);put(p.crowns,2);put(p.hardTop,7);put(p.season,version>=14?2:1);for(let n of p.fest.slice(0,version>=14?4:2))put(n,version>=13?10:7)}
   let s=legacy?'D2':'D'+version;for(let i=0;i<bits.length;i+=5)s+=base32[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)];
   return (s+seal(s)).match(/.{1,5}/g).join('-')
 }
 function decode(code){
-  if(typeof code!=='string'||code.length>7000)return null;
+  if(typeof code!=='string'||code.length>13000)return null;
   let s=code.toUpperCase().replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[LI]/g,'1');
-  const version=s.startsWith('D13')?13:s.startsWith('D12')?12:s.startsWith('D11')?11:s.startsWith('D10')?10:Number(s[1]),legacy=version===2;
-  if(!/^D(?:13|12|11|10|[23456789])/.test(s)||s.slice(-4)!==seal(s.slice(0,-4)))return null;
+  const version=s.startsWith('D14')?14:s.startsWith('D13')?13:s.startsWith('D12')?12:s.startsWith('D11')?11:s.startsWith('D10')?10:Number(s[1]),legacy=version===2;
+  if(!/^D(?:14|13|12|11|10|[23456789])/.test(s)||s.slice(-4)!==seal(s.slice(0,-4)))return null;
   let bits='';
   for(let a of s.slice(version>=10?3:2,-4)){let i=base32.indexOf(a);if(i<0)return null;bits+=i.toString(2).padStart(5,'0')}
   function get(k){let part=bits.slice(0,k);bits=bits.slice(k);return part.length===k?parseInt(part,2):NaN}
@@ -3279,13 +3607,13 @@ function decode(code){
   if(legacy){
     p.coins+=8*(p.top-1)+5*p.medals.filter(m=>m&1).length;
   }else{
-    p.coins=get(20);p.owned=get(version>=13?32:version>=11?19:version>=9?13:version>=5?12:5);p.who=get(version>=11?5:version>=5?4:3);r.energy=get(8);r.skill=get(6);
-    if(!Number.isInteger(p.coins)||!(p.owned&1)||!roster[p.who]||!(p.owned&(1<<p.who)))return null;
+    p.coins=get(20);p.owned=get(version>=13?32:version>=11?19:version>=9?13:version>=5?12:5);if(version>=14)p.moreOwned=get(27);p.who=get(version>=14?6:version>=11?5:version>=5?4:3);r.energy=get(8);r.skill=get(6);
+    if(!Number.isInteger(p.coins)||!(p.owned&1)||!roster[p.who]||!(owns(p,p.who)))return null;
     if(version>=4){
       p.bag=get(version>=12?30:8);if(version>=12)p.wardrobeGift=get(1);if(!(p.bag&1))return null;
       if(version>=6){r.part=get(2);if(r.part>2)return null}
-      for(let i=0;i<(version>=13?32:version>=11?19:version>=9?13:version===4?5:12);i++){
-        if(version>=5&&!(p.owned&(1<<i)))continue;
+      for(let i=0;i<(version>=14?59:version>=13?32:version>=11?19:version>=9?13:version===4?5:12);i++){
+        if(version>=5&&!(owns(p,i)))continue;
         if(i)p.looks[i]=get(5);
         p.bought[i]=get(10);p.kits[i]=get(version>=12?30:8);
         if(version>=6){
@@ -3305,18 +3633,19 @@ function decode(code){
           }
         }
         if(!Number.isInteger(p.kits[i])||(p.kits[i]&~p.bag)||gearsIn(p.kits[i]).length>2)return null;
-        if(!(p.owned&(1<<i))&&(p.kits[i]||p.bought[i]||p.looks[i]))return null
+        if(!(owns(p,i))&&(p.kits[i]||p.bought[i]||p.looks[i]))return null
       }
     }
   }
   if(version>=7){
     r.petSwap=get(1);p.petBag=get(5)<<5;p.petGems=get(version>=13?42:version>=11?29:version>=9?23:22);
-    for(let i=0;i<roster.length;i++)if(p.owned&(1<<i)){
-      p.pals[i]=get(version>=13?6:5)-1;
+    if(version>=14)p.moreGems=get(27);
+    for(let i=0;i<roster.length;i++)if(owns(p,i)){
+      p.pals[i]=get(version>=14?7:version>=13?6:5)-1;
       if(!hasPet(p,i,p.pals[i]))return null
     }
     p.pet=p.pals[p.who];
-    for(let k=0;k<(version>=13?42:version>=11?29:version>=9?23:22);k++)if(get(1)){
+    for(let k=0;k<(version>=14?69:version>=13?42:version>=11?29:version>=9?23:22);k++)if(get(1)){
       p.coats[k]=get(2);
       const count=get(2),list=p.petFloors[k];
       for(let j=0;j<count;j++){
@@ -3327,7 +3656,7 @@ function decode(code){
       if(!hasCoat(p,k,p.coats[k])||!hasPet(p,k>=10?k-10:0,k))return null
     }
   }else{
-    for(let i=0;i<roster.length;i++)if(p.owned&(1<<i))p.pals[i]=p.pet
+    for(let i=0;i<roster.length;i++)if(owns(p,i))p.pals[i]=p.pet
   }
   if(version>=8){
     const d=newDay(get(18),get(3),get(1));
@@ -3338,13 +3667,13 @@ function decode(code){
   }
   if(version>=9){
     p.team=get(2)+1;p.player=get(2);r.redWait=get(6);
-    p.seats=p.seats.map(()=>get(version>=11?5:4));
+    p.seats=p.seats.map(()=>get(version>=14?6:version>=11?5:4));
     if(p.player>=p.team||p.seats[p.player]!==p.who||r.redWait>60||
-       p.seats.some(i=>!(p.owned&(1<<i))||!Number.isInteger(i)))return null;
+       p.seats.some(i=>!(owns(p,i))||!Number.isInteger(i)))return null;
     const count=get(version>=13?8:version>=11?7:6);
     for(let i=0;i<count;i++){
-      const index=get(version>=11?7:6),n=get(3),id=index%(version>=13?32:version>=11?19:13);
-      if(index>=4*(version>=13?32:version>=11?19:13)||!p.packs[index]||!(p.owned&(1<<id))||!n||n>capacity(id))return null;
+      const index=get(version>=14?8:version>=11?7:6),n=get(3),id=index%(version>=14?59:version>=13?32:version>=11?19:13);
+      if(index>=4*(version>=14?59:version>=13?32:version>=11?19:13)||!p.packs[index]||!(owns(p,id))||!n||n>capacity(id))return null;
       for(let j=0;j<n;j++){const t=get(3);if(!supplyDefs[t])return null;p.packs[index].push(t)}
     }
     const spots=version>=11?stockSpots(r.n):min(45,oldStock(r.n));
@@ -3355,7 +3684,7 @@ function decode(code){
     }
     const len=get(6);if(!Number.isInteger(len)||len>48)return null;
     for(let j=0;j<len;j++){
-      const x=get(version>=11?13:11),y=get(version>=11?13:11),type=get(3),by=get(version>=11?7:6);
+      const x=get(version>=11?13:11),y=get(version>=11?13:11),type=get(3),by=get(version>=14?8:version>=11?7:6);
       if(!supplyDefs[type]||by!==63&&!p.packs[by]||x<20||y<20||x>(version>=11?4800:1920)-20||y>(version>=11?3600:1440)-20)return null;
       r.drops.push({x,y,type,by})
     }
@@ -3366,7 +3695,7 @@ function decode(code){
     if(limit<p.top)p.runTop=limit
   }
   if(version>=11){
-    p.hard=get(1);p.crowns=get(2);p.hardTop=get(7);p.season=get(1);p.fest=[get(version>=13?10:7),get(version>=13?10:7)];if(p.fest.some((n,k)=>!Number.isInteger(n)||n>(version>=13?seasonMax(k):90)))return null;
+    p.hard=get(1);p.crowns=get(2);p.hardTop=get(7);p.season=get(version>=14?2:1);p.fest=Array.from({length:version>=14?4:2},()=>get(version>=13?10:7));if(p.fest.some((n,k)=>!Number.isInteger(n)||n>(version>=13?seasonMax(k):90)))return null;
     if(!p.hardTop||p.hardTop>LAST||p.top>LAST||![0,1,3].includes(p.crowns)||p.hard&&(!p.crowns||runLimit(p)>p.hardTop))return null
   }
   const spell=roster[p.who].spell;
@@ -3386,11 +3715,22 @@ function decode(code){
     r.part=+(!!(r.mask||r.bells||r.star||r.thaw||r.loot||r.cool||!r.flaw||r.x!==960||r.y!==449))
   }
   if(!p.looks.every((i,id)=>hasSkin(p,id,i)))return null;
-  if(!Object.values(r).every(n=>Array.isArray(n)||Number.isInteger(n))||encode(p,version).replaceAll('-','')!==s||r.heart>maxLife(p.who)||r.stun>(legacy?4:version>=5?6:5))return null;
+  if(!Object.values(r).every(n=>Array.isArray(n)||Number.isInteger(n))||encode(p,version).replaceAll('-','')!==s||r.heart>maxLife(p.who)+Number(version===13&&reducedHearts.includes(p.who))||r.stun>(legacy?4:version>=5?6:5))return null;
   const f=version>=11?scaledBase(r.n,p.hard):{...baseFloor(r.n),w:1920,h:1440};
   if(r.mask>=2**(version>=11?gemCount(r.n):version>=9?min(39,r.n+3):f.stones.length)||
      r.x<20||r.y<20||r.x>f.w-20||r.y>f.h-20||r.drops.some(o=>o.x>f.w-20||o.y>f.h-20)||
      f.walls.some(([x,y,w,h])=>r.x>x-20&&r.x<x+w+20&&r.y>y-20&&r.y<y+h+20))return null;
+  if(version<14){
+    p.fest.push(0,0);
+    if(version===13){
+      const old=p.packs,expand=i=>Math.floor(i/32)*roster.length+i%32;
+      p.packs=Array.from({length:roster.length*4},()=>[]);
+      for(let i=0;i<128;i++)p.packs[expand(i)]=old[i];
+      for(const o of r.drops)o.by=expand(o.by);
+      if(raisedHearts.includes(p.who))r.heart++;
+      r.heart=min(r.heart,maxLife(p.who))
+    }
+  }
   if(version<13){
     // Repack after checking the original save. Missing hearts stay missing.
     if(extraHeart(p.who))r.heart=min(maxLife(p.who),r.heart+1);
@@ -4040,8 +4380,13 @@ function enterGame(p,dirty){
   resize();checkRoomLink();startLesson()
 }
 function checkRoomLink(){
-  const code=parseInvite(location.hash);
-  if(!gateLocked&&code&&mode==='menu'){if(lesson>=0)teach(-1);$('inviteText').value='Druzi-'+code;openClub()}
+  const code=parseInvite(location.hash)||parseInvite(location.search);
+  if(gateLocked||!code)return;
+  if(mode==='menu'||mode==='club'&&!duo&&!waiting&&!dial){
+    if(lesson>=0)teach(-1);
+    incomingLink=code;netNote='';openClub();
+    if(webGame)try{const u=new URL(location.href);u.hash='';u.searchParams.delete('room');history.replaceState(null,'',u.pathname+u.search)}catch{}
+  }
 }
 window.addEventListener('hashchange',checkRoomLink);
 // Two local slots per player and a separate acknowledgement. Unsent changes survive a reload.
@@ -4158,7 +4503,7 @@ $('leaveProfile').onclick=async()=>{
   if(webGame)history.replaceState(null,'',location.pathname+location.search);location.reload()
 };
 window.addEventListener('online',()=>{if(profile?.pending)syncNow()});
-window.addEventListener('pageshow',e=>{if(e.persisted&&!gateLocked)location.reload()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!gateLocked&&mode!=='club')location.reload()});
 
 // First visit: point at real menu and HUD controls. Never advance the game
 // clock or touch the player's saved run while a tip is over the level.
@@ -4279,7 +4624,7 @@ function drawLesson(){
 }
 
 // Закрытые пары. Открывать соединение можно только по кнопке в окне «Онлайн».
-// Тема вычисляется из случайного приглашения. Ключ в адрес и в тему не входит.
+// Номер комнаты сохраняется в браузере. Для каждой встречи создаётся отдельный закрытый канал.
 const enc=new TextEncoder(),dec=new TextDecoder();
 const joinBytes=(...parts)=>{let arr=new Uint8Array(parts.reduce((n,p)=>n+p.length,0)),k=0;for(let p of parts){arr.set(p,k);k+=p.length}return arr};
 const pairInt=n=>[n>>8,n&255],field=s=>{let b=enc.encode(s);return joinBytes(pairInt(b.length),b)};
@@ -4292,40 +4637,201 @@ function token(n=16){
   return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 }
 let clubKey='druzi.pairs.1';const channels=new Map();
-let socket=null,ready=false,me='',friends=[],looking=false,clubTimer,serial=0,waiting=null,duo=null,latest=null,netNote='',ephemeral='';
+let socket=null,ready=false,me='',friends=[],looking=false,clubTimer,serial=0,waiting=null,duo=null,latest=null,netNote='';
 const validKey=s=>typeof s==='string'&&/^[\w-]{22}$/.test(s);
 const validName=s=>typeof s==='string'&&/^[\w-]{8}$/.test(s);
 function petName(id){
   const n=Array.from(id).reduce((a,c)=>a+c.charCodeAt(0),0);
   return ['Листик','Искорка','Панда','Облачко','Мята','Киви','Вафля','Тучка','Огонёк','Булочка'][n%10]+' · '+id.slice(-4)
 }
+const codeFormat=code=>code.slice(0,4)+' '+code.slice(4);
+const isRoom=code=>typeof code==='string'&&/^[1-9]\d{7}$/.test(code);
+let address='',recentRoom='',bookLoaded='',roomStored=false;
+let doorTopic='',dial=null,dialIntent='',incomingLink='',retryTimer=0,retries=0;
+let wantOnline=false,connecting=false,activeAttempt=0,socketPulse=0;
+const knocks=new Map();
+function makeRoom(){
+  const raw=new Uint32Array(1);
+  let num;
+  do{crypto.getRandomValues(raw);num=raw[0]}while(num>=4230000000||String(10000000+num%90000000)===address);
+  return String(10000000+num%90000000)
+}
 function saveFriends(){
-  try{localStorage.setItem(clubKey,JSON.stringify({me,friends}))}catch{netNote='Друзья сохранятся только до закрытия страницы.'}
+  try{
+    const value=JSON.stringify({me,friends,address,recentRoom});
+    localStorage.setItem(clubKey,value);roomStored=localStorage.getItem(clubKey)===value
+  }catch{roomStored=false}
+}
+function loadFriends(){
+  if(bookLoaded===clubKey)return;
+  me=address=recentRoom='';friends=[];bookLoaded=clubKey;
+  try{
+    const info=JSON.parse(readLocal(clubKey));
+    if(info&&validName(info.me)&&Array.isArray(info.friends)){
+      me=info.me;friends=info.friends.filter(x=>x&&validName(x.id)&&validKey(x.key)).slice(0,20);
+      if(isRoom(info.address))address=info.address;
+      if(isRoom(info.recentRoom))recentRoom=info.recentRoom
+    }
+  }catch{}
+  if(!me)me=token(6);
+  if(!address)address=makeRoom();
+  saveFriends()
+}
+function drawAddress(){
+  $('myDigits').textContent=codeFormat(address);
+  $('offerText').value=inviteCode(address);
+  $('offerText').hidden=true;$('confirmCode').hidden=true;
+  $('roomSaved').textContent=roomStored?'Сохранён в этом браузере':'Действует до закрытия страницы';
+  $('inviteMax').href=maxShare(inviteNote()+'\n'+inviteCode(address))
 }
 function openClub(){
-  if(duo)return;
-  if(!me){
-    try{
-      const info=JSON.parse(localStorage.getItem(clubKey));
-      if(validName(info.me)&&Array.isArray(info.friends)){
-        me=info.me;friends=info.friends.filter(x=>x&&validName(x.id)&&validKey(x.key)).slice(0,20)
-      }
-    }catch{}
-    if(!me){me=token(6);saveFriends()}
-  }
+  if(duo||gateLocked)return;
+  loadFriends();
   show('club');$('club').hidden=false;sizeVault();$('club').scrollTop=0;
   $('myAlias').textContent=petName(me)+' • '+member().name;
-  if(!socket){netNote='';$('shareBox').hidden=true}
+  if(!socket)netNote='';
+  drawAddress();
+  if(incomingLink===address)incomingLink='';
+  if(incomingLink&&isRoom(incomingLink)){recentRoom=incomingLink;saveFriends()}
+  const prefill=incomingLink||recentRoom;
+  $('inviteText').value=isRoom(prefill)?codeFormat(prefill):prefill?'Druzi-'+prefill:'';
   clubUI()
+}
+function forgetDial(){
+  if(dial?.reply)unsubscribe(dial.reply);
+  dial=null;dialIntent='';activeAttempt++
 }
 function closeClub(){
   if(duo)return;
-  clearInterval(clubTimer);ready=looking=false;
-  const old=socket;socket=null;old?.close();$('connectClub').disabled=false;
-  channels.clear();waiting=latest=null;ephemeral='';$('club').hidden=true;
-  $('inviteText').value='';$('offerText').value='';toMenu();resize()
+  wantOnline=false;clearTimeout(retryTimer);clearInterval(clubTimer);
+  forgetDial();ready=looking=connecting=false;
+  const old=socket;socket=null;old?.close();
+  channels.clear();knocks.clear();waiting=latest=null;doorTopic=incomingLink='';
+  $('club').hidden=true;$('inviteText').value='';$('offerText').value='';toMenu();resize()
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function sendPacket(buf){if(socket?.readyState===1&&socket.bufferedAmount<48000)socket.send(buf)}
+// Восемь цифр выбирают почтовый ящик. У каждой пары отдельный ключ для игровых сообщений.
+// В открытых запросах нет игровых имён, профилей, координат или содержимого рюкзаков.
+function partID(){serial=serial%65535+1;return pairInt(serial)}
+function subscribe(topic){if(ready)sendPacket(packet(130,partID(),field(topic),[0]))}
+function unsubscribe(topic){if(ready&&topic)sendPacket(packet(162,partID(),field(topic)))}
+function knockPacket(topic,info){if(ready&&topic)sendPacket(packet(48,field(topic),enc.encode(JSON.stringify(info))))}
+async function roomTopic(number){
+  const tag=await crypto.subtle.digest('SHA-256',enc.encode('druzi14/'+number));
+  return 'druzi14/door/'+asHex(tag).slice(0,32)
+}
+async function listenRoom(){
+  const before=address,ws=socket,topic=await roomTopic(before);
+  if(before!==address||ws!==socket||!ready)return;
+  if(doorTopic!==topic){unsubscribe(doorTopic);doorTopic=topic;subscribe(topic)}
+}
+const curve={name:'ECDH',namedCurve:'P-256'};
+const baseURL64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+async function newGreeting(){
+  const keys=await crypto.subtle.generateKey(curve,false,['deriveKey']);
+  return {secret:keys.privateKey,point:baseURL64(await crypto.subtle.exportKey('raw',keys.publicKey))}
+}
+async function pairChannel(greeting,point){
+  const raw=Uint8Array.from(atob(point.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0));
+  const other=await crypto.subtle.importKey('raw',raw,curve,false,[]);
+  const shared=await crypto.subtle.deriveKey({name:'ECDH',public:other},greeting.secret,{name:'AES-GCM',length:128},true,['encrypt','decrypt']);
+  return baseURL64(await crypto.subtle.exportKey('raw',shared))
+}
+function dropKnock(id){
+  const k=knocks.get(id);knocks.delete(id);
+  if(k?.channel&&k.channel!==waiting?.ch&&k.channel!==latest&&k.channel!==duo?.ch&&!friends.some(f=>f.key===k.channel.key)){
+    unsubscribe(k.channel.topic);channels.delete(k.channel.key)
+  }
+}
+async function receiveDoor(topic,bytes){
+  if(duo||bytes.length>230)return;
+  const ws=socket,guest=dial;
+  if(topic!==doorTopic&&topic!==guest?.reply)return;
+  const p=JSON.parse(dec.decode(bytes));
+  if(!p||!validKey(p.tag)||typeof p.point!=='string'||!/^B[A-Za-z0-9_-]{86}$/.test(p.point))return;
+  if(guest&&topic===guest.reply&&guest.tag===p.tag){
+    if(guest.busy||waiting)return;
+    guest.busy=true;
+    try{
+      const key=await pairChannel(guest,p.point);
+      if(dial!==guest||ws!==socket||!ready)return;
+      const ch=await watch(key);
+      if(ch&&dial===guest&&ws===socket&&!waiting){
+        ch.room=guest.code;forgetDial();knock(ch,guest.start)
+      }
+    }finally{guest.busy=false}
+    return
+  }
+  if(topic!==doorTopic||dial||waiting&&waiting.ch?.ticket!==p.tag)return;
+  const now=Date.now();
+  let hello=knocks.get(p.tag);
+  if(!hello){
+    if(knocks.size>=8||channels.size>=32)return;
+    hello={started:now,point:p.point};knocks.set(p.tag,hello);
+    try{
+      const own=await newGreeting(),key=await pairChannel(own,p.point);
+      if(ws!==socket||topic!==doorTopic||knocks.get(p.tag)!==hello)return;
+      const ch=await watch(key);
+      if(!ch||ws!==socket||topic!==doorTopic||knocks.get(p.tag)!==hello)return;
+      ch.ticket=p.tag;hello.channel=ch;hello.answer=own.point
+    }catch{if(knocks.get(p.tag)===hello)dropKnock(p.tag);return}
+  }
+  if(hello.answer&&hello.point===p.point&&now-(hello.sent||0)>1000){
+    hello.sent=now;
+    knockPacket('druzi14/back/'+p.tag,{tag:p.tag,point:hello.answer})
+  }
+}
+function sendHello(){
+  if(dial?.point)knockPacket(dial.topic,{point:dial.point,tag:dial.tag})
+}
+async function joinCode(code,start=Date.now()){
+  if(!ready||waiting||duo||dial||!code)return;
+  if(code===address){netNote='Это твой код. Передай его другу и дождись запроса.';clubUI();return}
+  const tick=++activeAttempt;
+  dialIntent=code;
+  try{
+    if(validKey(code)){
+      if(channels.size>=32&&!channels.has(code))throw Error();
+      const ch=await watch(code);
+      if(ch&&tick===activeAttempt&&ready){dialIntent='';knock(ch)}
+      return
+    }
+    const tag=token(),joining={tag,code,reply:'druzi14/back/'+tag,start};
+    dial=joining;recentRoom=code;saveFriends();
+    netNote='Ищем друга. Пусть он откроет «Онлайн» и подключится.';clubUI();
+    const [topic,hello]=await Promise.all([roomTopic(code),newGreeting()]);
+    if(tick!==activeAttempt||!ready||dial!==joining)return;
+    Object.assign(joining,hello,{topic});subscribe(joining.reply);sendHello()
+  }catch{
+    if(tick!==activeAttempt)return;
+    forgetDial();netNote='Не получилось войти. Проверь код и повтори.';clubUI()
+  }
+}
 async function watch(key,id=''){
   if(!validKey(key)||!ready)return;
   const current=socket,existing=channels.get(key);if(existing)return existing;
@@ -4334,8 +4840,9 @@ async function watch(key,id=''){
   const topic='druzi11/'+Array.from(tag.slice(0,16),x=>x.toString(16).padStart(2,'0')).join('');
   const aes=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
   if(current!==socket||!ready)return;
+  if(channels.has(key))return channels.get(key);
   const ch={key,id,topic,aes,seen:0,stamp:0,search:false};
-  channels.set(key,ch);sendPacket(packet(130,pairInt(++serial),field(topic),[0]));
+  channels.set(key,ch);subscribe(topic);
   return ch
 }
 async function signal(ch,type,props={}){
@@ -4351,6 +4858,7 @@ async function unpack(body){
   if(body.length<32||body.length>8192)return;
   const i=2+body[0]*256+body[1];if(i>72||i+28>body.length)return;
   const topic=dec.decode(body.slice(2,i)),ch=[...channels.values()].find(c=>c.topic===topic);
+  if(topic.startsWith('druzi14/')){receiveDoor(topic,body.slice(i)).catch(()=>{});return}
   if(!ch)return;
   try{
     const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:body.slice(i,i+12)},ch.aes,body.slice(i+12));
@@ -4360,26 +4868,60 @@ async function unpack(body){
     receive(ch,p)
   }catch{}
 }
+function retryRoom(){
+  clearTimeout(retryTimer);
+  if(!wantOnline||mode!=='club'||socket||document.hidden||!navigator.onLine)return;
+  retryTimer=setTimeout(()=>{if(wantOnline&&mode==='club'&&!socket)connectClub()},min(15000,1000*2**min(4,retries++)))
+}
+function resumeRoom(){
+  if(!wantOnline||mode!=='club'||document.hidden)return;
+  if(!socket){clearTimeout(retryTimer);connectClub();return}
+  if(ready&&Date.now()-socketPulse>36000){socket.close();return}
+  if(ready)heartbeat()
+}
+window.addEventListener('online',resumeRoom);
+window.addEventListener('pageshow',resumeRoom);
+document.addEventListener('visibilitychange',resumeRoom);
 function connectClub(){
-  if(socket)return;
+  if(socket||mode!=='club')return;
   if(!window.crypto?.subtle||!window.WebSocket){netNote='Нужен браузер с защищённым соединением. Попробуй Chrome.';clubUI();return}
+  clearTimeout(retryTimer);wantOnline=connecting=true;
   serial=0;netNote='Подключаемся…';clubUI();
   let ws;
-  try{ws=socket=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt')}catch{netNote='Не получилось подключиться.';clubUI();return}
-  $('connectClub').disabled=true;
+  try{ws=socket=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt')}catch{
+    connecting=wantOnline=false;netNote='Не получилось подключиться.';clubUI();return
+  }
   ws.binaryType='arraybuffer';
   const timeout=setTimeout(()=>{if(socket===ws&&!ready)ws.close()},13000);
   ws.onopen=()=>{if(socket===ws)sendPacket(packet(16,field('MQTT'),[4,2,0,45],field('dz'+token(12))))};
   ws.onclose=()=>{
     clearTimeout(timeout);if(socket!==ws)return;
-    clearInterval(clubTimer);socket=null;ready=looking=false;channels.clear();waiting=latest=null;
+    const pending=dial?.code||waiting?.out&&waiting.ch.room||dialIntent;
+    forgetDial();dialIntent=pending||'';
+    clearInterval(clubTimer);socket=null;ready=connecting=looking=false;channels.clear();knocks.clear();waiting=latest=null;doorTopic='';
     if(duo)finishDuo('break',false);
-    $('connectClub').disabled=false;$('shareBox').hidden=true;
-    netNote='Нет связи. Проверь интернет или играй офлайн.';clubUI()
+    netNote='Связь прервалась. Попробуем снова. Код остался прежним.';clubUI();retryRoom()
   };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   let saved=new Uint8Array();
   ws.onmessage=e=>{
     if(socket!==ws)return;
+    socketPulse=Date.now();
     saved=joinBytes(saved,new Uint8Array(e.data));
     while(saved.length>1){
       let type=saved[0],n=0,k=1,m=1,b;
@@ -4393,10 +4935,15 @@ function connectClub(){
       const body=saved.slice(k,k+n);saved=saved.slice(k+n);
       if(type===32&&!ready){
         if(body[1]!==0){ws.close();return}
-        clearTimeout(timeout);ready=true;netNote='Онлайн • выбери друга или создай приглашение';
-        $('connectClub').disabled=false;clubUI();
+        clearTimeout(timeout);ready=true;connecting=false;retries=0;netNote='';
         for(let f of friends)watch(f.key,f.id);
-        clubTimer=setInterval(heartbeat,3000)
+        listenRoom().catch(()=>{netNote='Ошибка связи. Зайди заново.';clubUI()});
+        clubTimer=setInterval(heartbeat,3000);
+        if(dialIntent)joinCode(dialIntent);
+        clubUI()
+
+
+
       }else if(type===144&&body[2]===128){netNote='Этот сервис сейчас не принимает комнаты.';clubUI()}
       else if(type===48)unpack(body)
     }
@@ -4404,18 +4951,40 @@ function connectClub(){
 }
 function heartbeat(){
   if(!ready)return;
+  if(Date.now()-socketPulse>36000){socket?.close();return}
   sendPacket(packet(192));
   if(duo){if(Date.now()-duo.last>16000)finishDuo('break',true);return}
+  for(const [id,k] of knocks)if(Date.now()-k.started>75000&&waiting?.ch?.ticket!==id)dropKnock(id);
   for(let f of friends)signal(channels.get(f.key),'here',{looking});
-  if(waiting?.out&&Date.now()-waiting.time<60000)signal(waiting.ch,'join',{id:data.who});
-  if(waiting&&Date.now()-waiting.time>=60000){waiting=null;netNote='Время ожидания вышло. Попробуй ещё раз.'}
+  if(dial){
+    if(Date.now()-dial.start<300000)sendHello();
+    else{forgetDial();netNote='Пока нет ответа. Код сохранён, нажми «Войти» ещё раз.'}
+  }
+  if(waiting&&Date.now()-waiting.time<300000){
+    const {ch,time,out}=waiting;
+    if(out&&ch.room&&Date.now()-max(ch.seen,waiting.lastTry)>16000){
+      waiting=null;
+      if(!friends.some(f=>f.key===ch.key)){unsubscribe(ch.topic);channels.delete(ch.key)}
+      joinCode(ch.room,time)
+    }else if(out)signal(ch,'join',{id:data.who});
+    else if(ch.ticket&&Date.now()-ch.seen>14000){waiting=null;netNote='Запрос прервался. Ждём друга по тому же коду.'}
+  }
+  if(waiting&&Date.now()-waiting.time>=300000){waiting=null;netNote='Пока нет ответа. Попробуй ещё раз с тем же кодом.'}
   clubUI()
 }
+
+
+
+
+
+
+
+
 // Общая ссылка фиксирована. Параметры страницы и ключ комнаты в неё не попадают.
 const gameURL='https://terrifickook.github.io/druzi/';
 const shareHint="Если игра не откроется в чате, скопируй ссылку и вставь в адресную строку Chrome.";
 const maxShare=message=>'https://max.ru/:share?text='+encodeURIComponent(message);
-function inviteCode(k){return gameURL+'#Druzi-'+k}
+function inviteCode(k){return gameURL+'#'+k}
 function openShare(){
   show('share');
   $('sendGame').hidden=false;sizeVault();$('sendGame').scrollTop=0;
@@ -4439,7 +5008,13 @@ $('moreGame').onclick=async()=>{
   try{await navigator.share({title:'Друзи • Кристальное эхо',text:shareHint,url:gameURL})}
   catch(e){if(e.name!=='AbortError')$('shareResult').textContent='Скопируй ссылку и вставь её в чат.'}
 };
-function parseInvite(s){return String(s).trim().match(/(?:^|#)Druzi-([\w-]{22})$/)?.[1]}
+function parseInvite(s){
+  const value=String(s||'').trim();
+  const old=value.match(/(?:^|#)Druzi-([\w-]{22})(?=$|[\s.,!?])/);
+  if(old)return old[1];
+  const code=value.match(/(?:^|#(?:Druzi-)?|[?&]room=)([1-9]\d{3})[ -]?(\d{4})(?=$|[&\s.,!?])/i);
+  return code?code[1]+code[2]:''
+}
 function pairButton(el,label,action,style=''){
   const b=document.createElement('button');b.textContent=label;b.className=style;b.onclick=action;el.append(b)
 }
@@ -4456,27 +5031,50 @@ function addFriend(ch){
 }
 function clubUI(){
   if(mode!=='club')return;
-  $('clubStatus').textContent=netNote;$('lobby').hidden=!ready;$('consent').hidden=ready;
-  if(!ready)return;
+  const busy=!!(waiting||dial),invited=!!incomingLink&&!busy;
+  $('club').classList.toggle('invited',invited);
+  $('onlineLamp').className=ready?'live':'';
+  $('onlineLamp').textContent=ready?'В сети':connecting?'Связь…':'Офлайн';
+  $('clubStatus').textContent=netNote||(invited?'Друг зовёт тебя в игру. Нажми «Войти».':ready?'Жду друга. Нажми на код, чтобы скопировать.':'Отправь ссылку и нажми «Подключиться».');
+  $('lobby').hidden=!ready||busy;$('consent').hidden=ready;
+  $('connectClub').disabled=connecting;
+  $('connectClub').textContent=connecting?'Подключаемся…':invited?'Только подключиться':'Подключиться';
+  $('answerBox').hidden=busy;
+  $('joinRoom').disabled=connecting;
+  $('inviteLabel').textContent=invited?'Комната друга':'Код или ссылка друга';
+  $('renewRoom').disabled=busy||connecting;
+  if(busy)$('confirmCode').hidden=true;
+  $('shareBox').hidden=busy;
+  $('friendBox').hidden=!ready||busy;
   $('findTeam').textContent=looking?'Остановить поиск':'Искать команду';
   $('findTeam').className=looking?'on':'';
   const el=$('friendsList'),guests=$('guestPanel');
   const now=Date.now();el.replaceChildren();guests.replaceChildren();
-  $('answerBox').hidden=!!waiting||!$('shareBox').hidden;
-  $('createRoom').textContent=$('shareBox').hidden?'Пригласить':'Скрыть ссылку';
-  $('createRoom').disabled=!!waiting;
-  $('findTeam').disabled=!!waiting;
+  if(dial){
+    const row=pairRow(guests,codeFormat(dial.code),'Ждём подключения друга…');
+    pairButton(row,'Отмена',()=>{forgetDial();netNote='Поиск остановлен.';clubUI()})
+  }
+  if(!ready)return;
+
+
+
+
+
+
+
+
+
   if(waiting){
     const w=waiting,ch=w.ch;
-    const row=pairRow(guests,ch.id?petName(ch.id):'Приглашение',w.out?'Ждём ответа…':roster[w.hero].name+' хочет играть');
+    const row=pairRow(guests,ch.id?petName(ch.id):'Приглашение',w.out?'Ждём ответа друга…':roster[w.hero].name+' хочет играть');
     if(!w.out)pairButton(row,'Играть',()=>{
       if(waiting!==w)return;
       const game=token(6),n=data.run.n,hard=data.hard;
       signal(ch,'go',{game,n,hard});startDuo(ch,game,n,hard,true)
     },'accent');
-    pairButton(row,w.out?'Отмена':'Нет',()=>{signal(ch,'cancel');waiting=null;netNote='Приглашение отменено';clubUI()})
+    pairButton(row,w.out?'Отмена':'Нет',()=>{signal(ch,'cancel');waiting=null;incomingLink='';netNote='Приглашение отменено';clubUI()})
   }
-  if(latest&&!friends.some(f=>f.id===latest.id)){
+  if(!waiting&&!dial&&latest&&!friends.some(f=>f.id===latest.id)){
     const ch=latest,row=pairRow(guests,petName(ch.id),ch.request?'Заявка в друзья':ch.sent?'Заявка отправлена':'Играли вместе');
     if(ch.request){
       pairButton(row,'Принять',()=>{signal(ch,'yes');addFriend(ch);clubUI()},'accent');
@@ -4487,46 +5085,96 @@ function clubUI(){
   for(let f of friends){
     const ch=channels.get(f.key),live=ch&&now-ch.seen<10000;
     const row=pairRow(el,petName(f.id),live?(ch.search?'Ищет команду':'В сети'):'Не в сети');
-    if(live&&!waiting)pairButton(row,ch.search?'Войти':'Позвать',()=>knock(ch),'on');
+    if(live&&!waiting&&!dial)pairButton(row,ch.search?'Войти':'Позвать',()=>knock(ch),'on');
     if(ch?.remove)pairButton(row,'Убрать?',()=>{
-      friends=friends.filter(t=>t!==f);saveFriends();channels.delete(f.key);if(latest===ch)latest=null;clubUI()
+      friends=friends.filter(t=>t!==f);saveFriends();unsubscribe(ch.topic);channels.delete(f.key);if(latest===ch)latest=null;clubUI()
     });
     else if(ch)pairButton(row,'×',()=>{ch.remove=true;clubUI()})
   }
 }
-function knock(ch){
+function knock(ch,time=Date.now()){
   if(!ch||waiting||duo)return;
-  $('shareBox').hidden=true;waiting={ch,out:true,time:Date.now()};
+  waiting={ch,out:true,time,lastTry:Date.now()};$('club').scrollTop=0;
   netNote='Ждём, пока друг примет приглашение';signal(ch,'join',{id:data.who});clubUI()
 }
-$('connectClub').onclick=connectClub;
+function queueRoom(){
+  const code=parseInvite($('inviteText').value);
+  if(!code||code===address){
+    netNote=code?'Это твой код. Передай его другу.':'Введи 8 цифр или вставь ссылку от друга.';clubUI();return
+  }
+  if(waiting||dial||connecting)return;
+  if(isRoom(code)){recentRoom=code;saveFriends();$('inviteText').value=codeFormat(code)}
+  $('inviteText').blur();$('club').scrollTop=0;incomingLink='';
+  if(ready)joinCode(code);
+  else{dialIntent=code;connectClub()}
+}
+$('connectClub').onclick=()=>{dialIntent='';incomingLink='';connectClub()};
 $('leaveClub').onclick=closeClub;
-$('createRoom').onclick=async()=>{
-  if(!ready||waiting)return;
-  if(!$('shareBox').hidden){$('shareBox').hidden=true;netNote='Ссылка ещё действует до выхода.';clubUI();return}
-  if(ephemeral&&!friends.some(f=>f.key===ephemeral)&&latest?.key!==ephemeral)channels.delete(ephemeral);
-  ephemeral=token();const ch=await watch(ephemeral);if(!ch||ch.key!==ephemeral)return;
-  $('offerText').value=inviteCode(ch.key);$('shareBox').hidden=false;
-  $('inviteMax').href=maxShare(shareHint+'\n'+$('offerText').value);
-  netNote='Передай ссылку одному другу.';clubUI()
+$('joinRoom').onclick=queueRoom;
+$('inviteText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();queueRoom()}};
+$('inviteText').oninput=e=>{
+  const code=parseInvite(e.target.value);
+  if(isRoom(code))e.target.value=codeFormat(code);
+  if(incomingLink&&code!==incomingLink){incomingLink='';clubUI()}
 };
-$('joinRoom').onclick=async()=>{
-  const key=parseInvite($('inviteText').value);
-  if(!key||key===ephemeral){netNote='Вставь ссылку от друга целиком';clubUI();return}
-  if(channels.size>30&&!channels.has(key)){netNote='Открой онлайн заново.';clubUI();return}
-  knock(await watch(key))
+$('renewRoom').onclick=()=>{$('confirmCode').hidden=false};
+$('keepRoom').onclick=()=>{$('confirmCode').hidden=true};
+$('changeRoom').onclick=async()=>{
+  if(duo||waiting||dial||mode!=='club')return;
+  unsubscribe(doorTopic);doorTopic='';
+  for(const id of [...knocks.keys()])dropKnock(id);
+  address=makeRoom();saveFriends();drawAddress();netNote='Новый код готов. Старая ссылка отключена.';clubUI();
+  if(ready)await listenRoom()
 };
-$('copyInvite').onclick=async()=>{
-  const t=$('offerText');t.focus();t.select();let ok=false;
-  try{await navigator.clipboard.writeText(t.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}
-  netNote=ok?'Скопировано. Вставь в сообщение другу.':'Выдели и скопируй приглашение.';clubUI()
-};
+function inviteNote(){return 'Поиграем в «Друзи»? Мой код '+codeFormat(address)+'. Открой ссылку и нажми «Войти».'}
+async function copyRoom(codeOnly){
+  const value=codeOnly?address:inviteCode(address),area=$('offerText');
+  let done=false;
+  try{await navigator.clipboard.writeText(value);done=true}catch{
+    area.hidden=false;area.value=value;area.focus();area.select();area.setSelectionRange(0,value.length);
+    try{done=document.execCommand('copy')}catch{}
+    area.hidden=done
+  }
+  if(done){area.hidden=true;area.value=inviteCode(address)}
+  netNote=done?(codeOnly?'Код скопирован.':'Ссылка скопирована.')+' Вставь в сообщение другу.':'Нажми и удерживай текст. Выбери «Копировать».';
+  clubUI()
+}
+$('copyRoomNumber').onclick=()=>copyRoom(true);
+$('copyInvite').onclick=()=>copyRoom(false);
+$('offerText').onclick=e=>e.target.select();
 $('shareInvite').onclick=async()=>{
-  try{
-    if(navigator.share)await navigator.share({text:shareHint+'\n'+$('offerText').value});
-    else $('copyInvite').click()
-  }catch{}
+  if(!navigator.share)return copyRoom(false);
+  try{await navigator.share({title:'Друзи',text:inviteNote(),url:inviteCode(address)})}
+  catch(e){if(e.name!=='AbortError')await copyRoom(false)}
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 $('findTeam').onclick=()=>{
   looking=!looking;netNote=looking?'Друзья увидят, что ты ищешь команду.':'Поиск выключен';heartbeat()
 };
@@ -4549,10 +5197,11 @@ function receive(ch,p){
     if(first||changed)clubUI();return
   }
   if(p.type==='join'&&Number.isInteger(p.id)&&roster[p.id]){
-    if(waiting&&waiting.ch!==ch)return;
+    if(dial||waiting&&waiting.ch!==ch)return;
     if(waiting?.out&&me>p.from)return;
     if(!waiting||waiting.out)waiting={ch,out:false,hero:p.id,time:now};
-    $('shareBox').hidden=true;netNote='К тебе хочет присоединиться друг!'
+    if(ch.ticket)signal(ch,'pending');
+    if(!first&&waiting?.ch===ch&&netNote==='Нажми «Играть», если это твой друг.')return;$('club').scrollTop=0;netNote='Нажми «Играть», если это твой друг.'
   }else if(p.type==='go'&&waiting?.out&&waiting.ch===ch&&validName(p.game)&&Number.isInteger(p.n)&&p.n>0&&p.n<=LAST&&[0,1].includes(p.hard)){
     startDuo(ch,p.game,p.n,p.hard,false);return
   }else if(p.type==='cancel'&&waiting?.ch===ch){waiting=null;netNote='Друг отменил приглашение'}
@@ -4569,10 +5218,10 @@ function startDuo(ch,game,n,hard,host){
   if(duo||!ready||mode!=='club')return;
   const solo=data;
   waiting=null;looking=false;latest=null;
-  $('club').hidden=true;$('shareBox').hidden=true;
-  $('inviteText').value='';$('offerText').value='';
+  $('club').hidden=true;incomingLink='';forgetDial();
+  $('inviteText').value='';
   duo={ch,game,host,solo,last:Date.now(),tick:0,sent:0,stamp:-1,power:0,otherPower:0,peer:null,synced:false};
-  data=JSON.parse(JSON.stringify(solo));data.started=true;data.hard=hard;data.run=blankRun(n);
+  data=JSON.parse(JSON.stringify(solo));data.started=true;data.hard=hard;data.run=blankRun(n,data.who,hard);
   data.team=2;data.player=0;data.seats[0]=data.who;
   for(let a of data.packs)a.length=0;
   data.scene=null;loadRun(false);hero.x+=host?-45:45;safe=4;
@@ -4702,8 +5351,8 @@ function ask(title,body,ok,action){
   confirmOrigin=mode;confirmAction={title,body,ok,action};show('confirm')
 }
 function resetGame(){
-  const {season,fest,crowns,owned,who,coins,bought,kits,bag,petBag,petGems,day,team,player,seats,packs}=data,looks=data.looks.map((i,id)=>skinPrice(i,id)?i:0);
-  active=false;data={...blank(),wardrobeGift:data.wardrobeGift,season,fest,crowns,owned,who,coins,bought,kits,bag,petBag,petGems,day,team,player,seats,packs,looks,run:blankRun(1,who,0),started:true};pet=-1;recovered=false;
+  const {season,fest,crowns,owned,moreOwned,moreGems,who,coins,bought,kits,bag,petBag,petGems,day,team,player,seats,packs}=data,looks=data.looks.map((i,id)=>skinPrice(i,id)?i:0);
+  active=false;data={...blank(),wardrobeGift:data.wardrobeGift,season,fest,crowns,owned,moreOwned,moreGems,who,coins,bought,kits,bag,petBag,petGems,day,team,player,seats,packs,looks,run:blankRun(1,who,0),started:true};pet=-1;recovered=false;
   loadRun(false);storeBoth()
 }
 function newGame(){
@@ -4852,7 +5501,7 @@ function adopt(state){
     if(price){
       if(mode!=='confirm'||data.coins<price||petInfo().price!==price)return;
       if(buyingPet)data.petBag|=1<<k;
-      else if(!hasCoat(data,k,2))data.petGems+=2**k;
+      else if(!hasCoat(data,k,2))data[k<42?'petGems':'moreGems']+=2**(k%42);
       data.coins-=price
     }
     if(!pairPet(id,k,style))return;
@@ -5777,20 +6426,20 @@ function dailyPanel(){
   })
 }
 function festival(){
-  const k=data.season,v=data.fest[k],pages=Math.ceil(festivalRewards[k].length/3),col=k?'#a1ebff':gold;
+  const k=data.season,v=data.fest[k],pages=Math.ceil(festivalRewards[k].length/3),col=seasonColors[k];
   const wide=W-padL-padR>(H-padT-padB)*1.3,center=wide?211:0,dy=wide?-87:0,rail=wide?-231:0;
   modal(wide?922:516,wide?448:630,()=>{
     circleButton(wide?407:207,wide?-170:-264,'close',toMenu,28);
-    text(k?'Зимнее чудо':'Пляжная вечеринка',wide?0:-20,wide?-169:-263,35,col,ink,4,900,'center',375);
-    for(let i=0;i<2;i++)badgeButton(rail+(i?1:-1)*(wide?98:112),wide?-75:-196,wide?184:207,59,null,i?'Новый год':'Лето',()=>{
+    text(['Пляжная вечеринка','Зимнее чудо','Первое цветение','Золотой листопад'][k],wide?0:-20,wide?-169:-263,35,col,ink,4,900,'center',375);
+    for(let i=0;i<4;i++)badgeButton(rail+(i-1.5)*(wide?99:112),wide?-75:-196,wide?92:105,59,null,seasonNames[i],()=>{
       data.season=i;festPage=rewardPage(i);data.started=true;persist(true)
     },i===k);
-    text(k?'Собирай снежинки':'Собирай лучики',rail,wide?-5:-135,26,col);
+    text('Собирай '+['лучики','снежинки','цветочки','листочки'][k],rail,wide?-5:-135,26,col);
     text('Кристалл +1   •   Тайник +5   •   Этаж +3',rail,wide?34:-97,20,white,'',0,700,'center',wide?382:440);
     const next=eventGoals.find(n=>n>v)||seasonMax(k),goal=min(seasonMax(k),next);
     const left=rail-(wide?190:213),barY=wide?73:-68,width=wide?380:426;
     box(left,barY,width,32,14,'#072338');
-    if(v)box(left,barY,width*v/goal,32,14,k?'#5c92ee':'#db9432');
+    if(v)box(left,barY,width*v/goal,32,14,['#db9432','#5c92ee','#149a65','#c95228'][k]);
     text((v>=seasonMax(k)?'Все награды!  ':'Следующая награда   ')+v+' / '+goal,rail,barY+16,20,white,ink,3,830,'center',width-18);
     const prizes=festivalRewards[k].slice(festPage*3,festPage*3+3);
     prizes.forEach((id,j)=>{
@@ -5798,10 +6447,10 @@ function festival(){
       const x=center+147*(j-(prizes.length-1)/2),ready=v>=eventGoals[i],actor=id<roster.length;
       cast(0,dy);
       box(x-68,-8,136,188,23,ready?'#14685c':'#0a2c46',ready?mint:col,2);
-      light(x,60,78,k?'#99cbff57':'#ef9b3b55');
+      light(x,60,78,col+'49');
       if(actor){
         gardenFriend(id,x,107,115,clock+i,0,1,.05);
-        hit(x,87+dy,135,187,()=>{openShop();browse(id)})
+        hit(x,87+dy,135,187,()=>{openShop();group=[5,3,4,6][k];browse(id)})
       }else{
         box(x-39,41,78,56,9,'#ee5067',ink,3);box(x-45,30,90,22,6,'#ff7789',ink,3);box(x-9,30,18,67,2,gold);
         for(let d of [-1,1])oval(x+d*16,22,17,8,null,gold,6,d*.4);
@@ -5811,7 +6460,7 @@ function festival(){
       if(ready)text('Получено',x,155,20,mint);
       else{
         const u=x-28;
-        if(k){for(let j=0;j<3;j++){cast(u,155,1,1,j*pi/3);line('M-10 0H10M-7 -3L-4 0L-7 3M7 -3L4 0L7 3',col,2.4);back()}}
+        if(k>1)seasonToken(k,u,155,11);else if(k){for(let j=0;j<3;j++){cast(u,155,1,1,j*pi/3);line('M-10 0H10M-7 -3L-4 0L-7 3M7 -3L4 0L7 3',col,2.4);back()}}
         else{disc(u,155,6.6,gold);for(let j=0;j<8;j++){cast(u,155,1,1,j*pi/4);line('M0 9V12',gold,2.3);back()}}
         text(eventGoals[i],x+13,155,21,col)
       }
@@ -5831,7 +6480,7 @@ function festivalAir(){
   const snow=data.season;
   for(let n=0;n<16;n++){
     const x=(W+(n*327+16*sin(clock+n)-cam.x*.07)%W)%W,y=(H+(n*187+(snow?34:-18)*clock-cam.y*.08)%H)%H;
-    if(snow){cast(x,y,.6,.6,n+clock*.45);for(let j=0;j<3;j++){line('M0 -9V9','#dbfaffaa',2.2);c.rotate(pi/3)}back()}
+    if(snow>=2){cast(x,y,1,1,n+clock*.7);c.globalAlpha*=.78;seasonToken(snow,0,0,7);back()}else if(snow){cast(x,y,.6,.6,n+clock*.45);for(let j=0;j<3;j++){line('M0 -9V9','#dbfaffaa',2.2);c.rotate(pi/3)}back()}
     else glint(x,y,2.4+sin(n+clock*2),'#fff093c9')
   }
 }
@@ -6348,8 +6997,8 @@ function wardCatalog(x,y,state){
 function wardrobePanel(){
   const wide=W-padL-padR>(H-padT-padB)*1.36,w=wide?942:492,h=wide?520:858;
   const info=wardInfo();
-  modal(w,h,()=>{
-    marketBar(w,h,wide,true);
+  gallery(w,h,wide,true,()=>{
+
     wardPreview(wide?-223:0,wide?35:-158,info);
     wardCatalog(wide?223:0,wide?35:220,info)
   })
@@ -6458,6 +7107,7 @@ function victory(){
 }
 function overlays(){
   if(mode==='shop')shopCard();
+  else if(mode==='groups')groupPanel();
   else if(mode==='credits')creditsPanel();
   else if(mode==='festival')festival();
   else if(mode==='turn')turnOptions();
@@ -6659,6 +7309,7 @@ window.addEventListener('keydown',e=>{
     else if(mode==='help')show(lastMode);
     else if(mode==='confirm')show(confirmOrigin);
     else if(mode==='shop')show(shopOrigin);
+    else if(mode==='groups')show(groupFrom);
     else if(mode==='fitting')show('ward');
     else if(mode==='ward')show(wardOrigin);
     else if(mode==='stages'||mode==='lost'||mode==='festival')toMenu();
@@ -6673,8 +7324,8 @@ window.addEventListener('keydown',e=>{
     if(e.code==='ArrowRight')wardStep(1);
     if(e.code==='Enter')wardAction()
   }else if(mode==='shop'){
-    if(e.code==='ArrowLeft')browse(shopIndex-1);
-    if(e.code==='ArrowRight')browse(shopIndex+1);
+    if(e.code==='ArrowLeft')moveShop(-1);
+    if(e.code==='ArrowRight')moveShop(1);
     if(e.code==='Enter')shopAction()
   }else if(e.code==='Enter'||e.code==='Space'&&mode==='menu'){
     if(mode==='menu'){if(data.started)loadRun(true);else newGame()}
