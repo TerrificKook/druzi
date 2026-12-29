@@ -1951,6 +1951,15 @@ function stall(x,y,k){
 function entryShop(x,y,w,h){
   box(x,y+3,w,h,21,'#612d25',ink,3);
   box(x,y,w,h,21,vert(y,h,'#fff1a1','#ffbc48'),'#fff5b4',2);
+  if(w<245){
+    const pic=w>=132?43:0,u=x+pic+(w-pic)/2;
+    if(pic)stall(x+25,y+h*.51,.83);
+    text('Магазин',u,y+16,20,'#4c2920','',0,900,'center',w-pic-8);
+    box(u-38,y+29,76,25,12,'#713c22');
+    coin(u-24,y+41,11);
+    text(data.coins,u+9,y+41,17,white,'',0,900,'center',45);
+    hit(x+w/2,y+h/2,w,h+6,openShop);return
+  }
   stall(x+30,y+h*.51,1.02);
   text('Магазин',x+105,y+h*.5,22,'#4c2920','',0,900,'center',98);
   box(x+w-84,y+9,75,h-17,16,'#713c22');
@@ -5547,6 +5556,30 @@ function festivalAir(){
     else glint(x,y,2.4+sin(n+clock*2),'#fff093c9')
   }
 }
+function openCredits(){
+  if(mode==='menu'&&lesson<0&&!gateLocked)show('credits')
+}
+function creditsPanel(){
+  const close=()=>show('menu');
+  modal(482,426,()=>{
+    light(0,-93,189,'#29cdaf33',.71);
+    text('Разработчики',0,-155,36,white,ink,4,900,'center',320);
+    circleButton(193,-165,'close',close,29);
+    text('Игру «Друзи» создали',0,-103,24,mint);
+    for(const [i,nick] of ['kakapyk','TerriflKook'].entries()){
+      const y=-32+i*94,tint=i?gold:mint;
+      box(-193,y-40,386,80,24,'#0b263e',i?'#d8a657':'#49beb0',2);
+      disc(-143,y,30,'#133c52',tint,2);
+      light(-143,y,34,i?'#ffbf3b55':'#22fbc777');
+      const dy=2.5*sin(2.6*clock+i*pi);
+      jewel(-143,y+21+dy,30,43,.12*sin(clock*2+i*pi),!!i);
+      glint(-164,y-14,4+2*sin(3*clock+i),white);
+      glint(-123,y+12,4+2*cos(3*clock+i),tint);
+      text(nick,23,y,33,white,'',0,850,'center',245)
+    }
+    button(0,155,274,60,'В меню',close)
+  })
+}
 function menu(){
   let side=W>=H*1.23,a=W-padL-padR,b=H-padT-padB,cx=padL+a/2,cy=padT+b/2;
   let k=side?min(a/1150,b/735):min(a/616,b/1230);
@@ -5581,11 +5614,16 @@ function menu(){
   badgeButton(tx-169*bk,tabY,149*bk,62*bk,null,'События',()=>show('festival'));
   badgeButton(tx,tabY,167*bk,62*bk,null,data.started?'Новая игра':'Друзья',data.started?newGame:()=>openClub());
   badgeButton(tx+169*bk,tabY,149*bk,62*bk,null,'Онлайн',()=>openClub(),true);
-  let r=clamp(min(W,H)*.046,26,34);
-  circleButton(W-padR-r-16,padT+r+16,sound?'sound':'mute',soundToggle,r);
-  circleButton(W-padR-r*3-30,padT+r+16,'help',help,r);
-  const turnX=W-padR-r*5-44;
+  // Одна строка и на телефоне. В узком магазине баланс уходит под название.
+  const r=clamp(min(W,H)*.046,26,34),gap=a<620?10:14;
+  const creditW=clamp(a*.30,156,198),right=W-padR-15;
+  const soundX=right-creditW-gap-r,turnX=soundX-2*(2*r+gap);
+  circleButton(soundX,padT+r+16,sound?'sound':'mute',soundToggle,r);
+  circleButton(soundX-2*r-gap,padT+r+16,'help',help,r);
   circleButton(turnX,padT+r+16,'rotate',turnPanel,r);
+  if(mode==='menu'&&lesson<0){
+    badgeButton(right-creditW/2,padT+45,creditW,58,null,'Разработчики',openCredits,true)
+  }
   if(side)imp(tx-266*k,by-7*k,1.02*k,{face:1,i:0},clock);
   let nk=min(a/545,b/552,1.27),ny=cy+b/2-51*nk;
   const shopW=min(258,turnX-padL-r-26);
@@ -6141,6 +6179,7 @@ function victory(){
 }
 function overlays(){
   if(mode==='shop')shopCard();
+  else if(mode==='credits')creditsPanel();
   else if(mode==='festival')festival();
   else if(mode==='turn')turnOptions();
   else if(mode==='daily')dailyPanel();
@@ -6330,6 +6369,10 @@ window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   if(!['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','Escape','Enter','Space','KeyM','KeyP','ShiftLeft','ShiftRight','KeyR','KeyB','KeyE','Digit1','Digit2','Digit3','Digit4'].includes(e.code))return;
   e.preventDefault();if(e.repeat)return;wake();
+  if(mode==='credits'){
+    if(['Escape','Enter','Space','KeyP'].includes(e.code))show('menu');
+    return
+  }
   if(e.code==='Escape'||e.code==='KeyP'){
     if(mode==='turn')show(turnFrom);
     else if(mode==='daily')show(dailyOrigin);
