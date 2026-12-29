@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#092934">
 <meta name="mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src wss://broker.emqx.io:8084;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://druzi-echo.mrdinar.chatgpt.site wss://broker.emqx.io:8084;">
 <link rel="icon" href="data:,">
 <title>Друзи • Кристальное эхо</title>
 <meta name="description" content="Собери кристаллы, обхитри твистеров и пройди 100 этажей. Играй на телефоне или компьютере.">
@@ -21,8 +21,121 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behav
 </head>
 <body>
 <div id="safe"></div>
+<style>
+#gate{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;padding:0 12px max(5dvh,env(safe-area-inset-bottom));color:#f4fffa;font:650 16px/1.26 'Segoe UI',Arial,sans-serif;text-align:center;isolation:isolate}
+#door{position:relative;width:min(410px,94vw);padding:22px 18px 20px;box-shadow:0 7px 0 #082c40,0 13px 36px #001c3aa6,inset 0 2px 6px #91ffd642;border-radius:33px;border:2px solid #91f7d8;background:radial-gradient(ellipse at 30% 0%,#1d646c,#103b54 62%,#0a2b47);flex:none;margin:0}
+#door:before{content:'';position:absolute;inset:5px;border:1px solid #93ffed30;border-radius:26px;pointer-events:none}
+#door h1{font-size:clamp(21px,5.9vw,27px);font-weight:900;color:#fff4b1;text-shadow:0 2px 0 #102838;margin:3px 0 7px;line-height:1.13}
+#door p{margin:0 auto 13px;color:#d4fcf5;font-weight:600;max-width:320px;font-size:16px;line-height:1.33;overflow-wrap:anywhere}
+#door .row{position:relative;width:min(82%,278px);margin:10px auto 0}
+#door button,#door input,#vault summary{font:inherit;cursor:pointer;touch-action:manipulation;min-height:44px}
+#door input{width:100%;display:block;cursor:text;user-select:text;-webkit-user-select:text;touch-action:auto;min-height:50px;padding:8px 10px;background:#061e35;border:2px solid #9eddd9;border-radius:17px;font-size:20px;text-align:center;line-height:1.22;color:white}
+#door input::placeholder{font-size:17px;color:#9cc8d8}
+#door input[type=password]{letter-spacing:4px}
+#door input::placeholder{letter-spacing:0}
+#door :focus-visible{outline:3px solid #f8fff8;outline-offset:3px}
+#door input:focus{border-color:#89ffbe;box-shadow:0 0 16px #75ffb542;outline:none}
+#door button{position:relative;display:block;width:100%;border:2px solid #fff4ad;border-radius:22px;min-height:51px;line-height:1.12;padding:9px 5px;color:#542b0a;background:linear-gradient(179deg,#fff798,#ffcd54 65%,#ffb73d);font-size:21px;font-weight:900;box-shadow:0 4px #b76222,0 6px 0 #112d39,inset 0 3px #fff7c0;transition:.15s}
+#door button:disabled{opacity:.52;pointer-events:none}
+#door button:active{transform:translateY(3px);box-shadow:0 1px #b76222}
+#door #instead,#door #extraStep{font-size:16px;color:#defff9;background:#123d53;border:1px solid #6ebdb7;box-shadow:none;padding:6px;min-height:44px}
+#door output{display:block;color:#ffdd93;overflow-wrap:anywhere;margin-top:12px}
+#door output:empty{display:none}
+#door .cue{position:absolute;width:clamp(42px,12vw,53px);height:46px;top:50%;right:calc(100% + 1px);margin-top:-23px;pointer-events:none;filter:drop-shadow(0 3px 1px #48182899);animation:nudge .8s ease-in-out infinite alternate}
+@keyframes nudge{from{transform:translateX(-4px) rotate(4deg)}to{transform:translateX(7px) rotate(-4deg)}}
+#door .joinGem{position:absolute;top:-16px;left:calc(50% - 18px);width:36px;height:36px;filter:drop-shadow(0 4px 2px #0925396b)}
+#gate[data-step=hello] #door{padding-top:27px;padding-bottom:24px}
+#gate[data-step=hello] #primary{width:min(74%,246px)}
+#gate[data-step=hello] #nextStep{font-size:24px;min-height:56px}
+#door #steps{display:flex;justify-content:center;gap:7px;margin:2px auto 11px}
+#steps i{display:block;height:7px;width:7px;border-radius:6px;background:#82cbcd78}
+#steps i.on{background:#ffdf72;width:22px}
+#vault details{margin-top:16px;border-top:1px solid #6cb5b6;padding:10px 0 0}
+#vault summary{padding:10px 0;color:#a6e4dd}
+#vault .profile-actions{display:flex;gap:10px;flex-wrap:wrap}
+#vault button:disabled{opacity:.45}
+#vault #profileName{overflow-wrap:anywhere;max-width:75%}
+#vault #syncState{color:#ffe281;min-height:1.35em}
+@media(min-aspect-ratio:6/5){
+ #gate{align-items:center;justify-content:flex-end;padding:6px max(4vw,env(safe-area-inset-right)) 6px 0}
+ #door{width:min(50vw,420px)}
+}
+@media(max-height:550px){
+ #door,#gate[data-step=hello] #door{padding:16px 14px 14px;border-radius:25px}
+ #door:before{border-radius:20px}
+ #door .joinGem{width:28px;height:28px;left:calc(50% - 14px);top:-13px}
+ #door h1{font-size:21px;margin:0 0 5px}
+ #door p{font-size:15px;line-height:1.2;margin-bottom:7px}
+ #door input,#door button{min-height:44px;padding:5px 8px}
+ #door .row{margin-top:8px}
+ #door output{margin-top:8px;font-size:15px}
+ #door #steps{margin-bottom:6px}
+}
+#gate.tiny{justify-content:center;align-items:safe center;padding:5px 8px;overflow:auto;touch-action:pan-y;background:#092637aa}
+#gate.tiny #door{width:min(96%,480px);padding:8px 12px 10px;touch-action:pan-y}
+#gate.tiny :is(.joinGem,#steps){display:none}
+#gate.tiny #door h1{font-size:18px;margin:0 0 4px}
+#gate.tiny #door p{font-size:14px;line-height:1.14;margin-bottom:4px}
+#gate.tiny #door .row{margin-top:6px}
+#gate.tiny #door button,#gate.tiny #door input{min-height:41px;padding:5px}
+#gate.tiny #door output{margin-top:6px}
+#gate.tiny #door *:not(input){touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){#door .cue{animation:none}}
+#door #extraStep{background:#0d344c;color:#b5ffe4;border:1px solid #60bda9;font-size:16px}
+#gate{overflow-y:auto;align-items:safe flex-end;touch-action:pan-y}
+@media(min-aspect-ratio:6/5){#gate{align-items:safe center}}
+#door,#door p,#door h1{touch-action:pan-y}
+#gate #door .secondary{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+#gate #door .secondary:has(> div[hidden]+div[hidden]){display:none}
+#gate #door .secondary .row{margin:0;flex:1 1 124px;width:auto;max-width:262px}
+#vault .keyPanel{margin:14px 0 0;padding:12px;background:#08263e88;border:1px solid #518e91;border-radius:20px}
+#vault .keyPanel p{font-size:15px;margin-top:5px}
+#vault #keyStatus{color:#ffdc70}
+#vault #keyStatus:empty{display:none}
+@media(max-height:350px){#gate #door .secondary{margin-top:5px}#gate #door .secondary button{min-height:39px}}
+#stepCount{color:#97f4d0;font-weight:800;font-size:15px;margin:2px 0 6px}
+#tourProfile{border-radius:18px;padding:12px 14px;background:#082a3f;border:1px solid #6be4bd}
+#tourProfile strong{color:#ffe18a}
+#vault #tourProfile p{margin:5px 0 0}
+#gate.tiny #stepCount{display:none}
+@media(max-height:500px){#door #steps{display:none}#stepCount{margin:1px 0 4px;font-size:14px}}
+#gate[data-step=hello] #door #primary{width:min(88%,284px)}
+#gate[data-step=hello] #door #nextStep{font-size:clamp(16px,4.7vw,20px);min-height:50px}
+#gate[data-step=hello] #door #instead{font-size:18px;background:#105a63;border-color:#76dfbf;font-weight:800}
+#gate[data-step=hello] #door #cue{width:37px;right:calc(100% - 5px)}
+#gate[data-step=hello] #door #otherLine{max-width:284px;flex:0 1 88%}
+#door #steps[data-two] i:last-child{display:none}
+#door #nextStep{font-size:clamp(16px,4.75vw,20px)}
+#gate[data-step=choice] #door .row{width:min(95%,280px)}
+#vault #profileKind{font-size:15px;margin-top:0;color:#aff7d1}
+#vault .profile-actions button{flex:1 1 130px;line-height:1.15;padding:8px 10px}
+#vault #syncAgain[hidden]+#leaveProfile{flex-grow:1}
+@media(max-height:430px){#gate[data-step=hello] #door #nextStep{min-height:44px}#gate[data-step=hello] #door #primary{width:88%}}
+</style>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" data-step="hello">
+ <form id="door" autocomplete="off" novalidate>
+  <svg class="joinGem" viewBox="0 0 40 40" aria-hidden="true"><path fill="#009574" stroke="#faffca" stroke-width="2.8" d="M20 2 35 14 20 38 5 14Z"/><path fill="#1ee998" d="M20 3 34 14 20 18 6 14Z"/><path fill="#bbffdf" d="M20 3 6 14 16 15Z"/><path fill="#68ffd2" d="M6 14 16 15 20 36Z"/><path fill="#077b78" d="M16 15 34 14 20 36Z"/><path fill="#38bd92" d="M16 15 26 15 20 36Z"/></svg>
+  <div id="stepCount" hidden></div>
+  <div id="steps" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+  <h1 id="gateTitle">Добро пожаловать!</h1>
+  <p id="gateHint">Я сохраню твои этажи, монетки и героев.</p>
+  <div id="entryLine" class="row" hidden>
+
+   <input id="loginField" aria-label="Логин" maxlength="16" spellcheck="false" autocapitalize="off" autocomplete="username" autocorrect="off" enterkeyhint="next" placeholder="Твой логин" hidden>
+   <input id="secretField" aria-label="Пароль" maxlength="8" type="password" autocapitalize="off" autocomplete="current-password" enterkeyhint="go" placeholder="Пароль" hidden>
+  </div>
+  <div id="primary" class="row">
+   <button id="nextStep" type="submit">Зарегистрироваться</button>
+   <svg id="cue" class="cue" aria-hidden="true" viewBox="0 0 60 50"><path d="M5 16L29 16 29 5Q29 1 34 4L56 22Q59 25 56 28L34 46Q29 49 29 45L29 34H5Q2 34 2 31V19Q2 16 5 16Z" fill="#ff3544" stroke="#fff9dc" stroke-width="3.5" stroke-linejoin="round"/><path fill="#bc1237" d="M5 29H33L32 43 54 25 33 33 33 29Z"/><path d="M8 21H34V12" fill="none" stroke="#ff9e92" stroke-linecap="round" stroke-width="3.5"/></svg>
+  </div>
+  <div class="secondary"><div id="otherLine" class="row" hidden><button type="button" id="instead"></button></div>
+  <div id="extraLine" class="row" hidden><button type="button" id="extraStep"></button></div></div>
+  <output id="gateNote" aria-live="polite"></output>
+ </form>
+</div>
+
 <div id="tourLive" role="status" aria-live="polite" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden"></div>
-<canvas id="game" tabindex="0" aria-label="Друзи. Кристальное эхо. Собери солнечные кристаллы и вернись к лифту. Стрелки или WASD для движения, пробел для силы, M для карты, Escape для паузы.">Открой игру в браузере с поддержкой Canvas.</canvas>
+<canvas inert id="game" tabindex="0" aria-label="Друзи. Кристальное эхо. Собери солнечные кристаллы и вернись к лифту. Стрелки или WASD для движения, пробел для силы, M для карты, Escape для паузы.">Открой игру в браузере с поддержкой Canvas.</canvas>
 <style>
 [hidden]{display:none!important}
 :is(#vault,#club){position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;touch-action:pan-y;background:#041525da;padding:14px;color:#edfff5;font:600 clamp(15px,2.1vmin,18px)/1.35 "Segoe UI",Arial,sans-serif}
@@ -30,7 +143,7 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behav
 :is(#vault,#club) section{margin:auto;flex:none;width:min(100%,460px);background:linear-gradient(145deg,#185467,#09203b);border:2px solid #70dbc5;border-radius:26px;padding:18px 22px;box-shadow:0 10px 24px #041327aa}
 :is(#vault,#club) h2{color:#ffdc70;margin:0 0 12px;font-size:1.55em}
 :is(#vault,#club) p{margin:9px 0;color:#bcecdc}
-:is(#vault,#club) .alert,#codeMsg{color:#ffe28d}
+:is(#vault,#club) .alert{color:#ffe28d}
 :is(#vault,#club) button{background:#23667a;color:white;font:inherit;font-weight:800;border:1px solid #92daca;border-radius:22px;min-height:44px;padding:7px 16px;cursor:pointer}
 :is(#vault,#club) button.accent{background:linear-gradient(#fff18a,#ffb53b);border-color:#ffe898;color:#462311}
 :is(#vault,#club) textarea{display:block;width:100%;margin:7px 0;border-radius:12px;border:1px solid #68bcb5;background:#071e32;color:white;font:bold 17px/1.35 monospace;padding:10px;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}
@@ -57,7 +170,7 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behav
 <section>
 <button id="backShare" aria-label="Закрыть">×</button>
 <h2>Поделиться игрой</h2>
-<p>Здесь можно играть без логина. По этой ссылке друзья откроют собственную игру.</p>
+<p>Друг сможет создать свой профиль. Твой пароль и твоя игра останутся у тебя.</p>
 <input id="gameURL" aria-label="Ссылка на игру" readonly>
 <a id="sendMax" target="_blank" rel="noopener noreferrer">Отправить в MAX</a>
 <div class="actions">
@@ -65,20 +178,19 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behav
 <button id="moreGame">Поделиться ещё</button>
 </div>
 <output id="shareResult" aria-live="polite"></output>
-<a id="offlineCopy" href="./" download="Druzi.html" hidden>Скачать для игры без интернета</a>
-<small>Для игры вдвоём нажми «Онлайн» и пригласи друга. Сохранения на разных сайтах и в скачанном файле отдельные.</small>
+<a id="offlineCopy" href="./" download="Druzi.html" hidden>Скачать игру файлом · без интернета</a>
+<small>Можно отправить и сам файл. Его прогресс остаётся в браузере отдельно от сайта.</small>
 </section>
 </div>
-<div id="vault" role="dialog" aria-modal="true" aria-label="Код прогресса" hidden>
+<div id="vault" role="dialog" aria-modal="true" aria-label="Профиль" hidden>
 <section>
 <button id="backCode">Назад</button>
-<h2>Код прогресса</h2>
-<p id="saveState"></p><p id="saveInfo"></p>
-<div id="mine"><label for="myCode">Твой код</label><textarea rows="2" readonly id="myCode"></textarea><button class="accent" id="copyCode">Скопировать код</button></div>
-<label for="theirCode">Восстановить игру из кода</label>
-<textarea spellcheck="false" maxlength="5200" id="theirCode" rows="2" autocapitalize="characters" placeholder="Вставь код сюда"></textarea>
-<button id="checkCode">Проверить код</button><button id="restoreNow" class="accent" hidden>Заменить и продолжить</button>
-<output id="codeMsg" aria-live="polite"></output>
+<h2 id="profileName">Профиль</h2>
+<p id="profileKind"></p><div id="tourProfile" hidden><strong>Как сохранить игру</strong><p>Игра сохраняется сама. Запомни свой логин и пароль. Не сообщай пароль даже друзьям.</p></div>
+<p id="profileStats"></p><p id="syncState" role="status"></p><p id="saveState"></p>
+<div class="profile-actions"><button class="accent" id="syncAgain" hidden>Повторить</button><button id="leaveProfile">Сменить игрока</button></div>
+<div class="keyPanel"><div class="profile-actions"><button class="accent" id="changeCode">Сменить пароль</button><button id="manageDevice">Мой телефон</button></div><output id="keyStatus" role="status"></output><p id="deviceHint"></p></div>
+<p id="saveInfo"></p>
 </section>
 </div>
 <style>
@@ -123,7 +235,7 @@ html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behav
 </div>
 <div id="answerBox" class="slab">
 <label for="inviteText">Тебя пригласили?</label>
-<textarea spellcheck="false" maxlength="1600" rows="1" id="inviteText" placeholder="Код или ссылка друга"></textarea>
+<textarea spellcheck="false" maxlength="1600" rows="1" id="inviteText" placeholder="Ссылка друга"></textarea>
 <button id="joinRoom" class="on">Присоединиться</button>
 </div>
 <div id="guestPanel"></div>
@@ -2252,7 +2364,7 @@ const worlds=['Изумрудный грот','Сады сакуры','Ледя�
   base32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',saveKey='druzi.echo.2',storeKeys=[saveKey+'.a',saveKey+'.b'];
 let level=1,biome=0,pet=-1,active=false,autoOK=true,recovered=false,stale=false,rev=0,prevSave='',recent=0,
   walls=[],stones=[],dens=[],bonus,extras,flowers=[],pools=[],petPos,win,shield=0,boost=0,burst=[],doorTime=0,
-  portalDelay=0,trackStar=false,perfect=true,stepTime=0,page=0,trial=0,trialPet=-1,wardTab=0,wardOrigin,proposed=null,confirmAction=null,confirmOrigin='menu',saveOrigin,saveFault=false;
+  portalDelay=0,trackStar=false,perfect=true,stepTime=0,page=0,trial=0,trialPet=-1,wardTab=0,wardOrigin,confirmAction=null,confirmOrigin='menu',saveOrigin,saveFault=false;
 // Рюкзаки принадлежат парам «игрок + герой». В совместной игре у каждого
 // свой набор вещей, а маршрут, жизни и прогресс этажа общие.
 const supplyDefs=[
@@ -2720,36 +2832,802 @@ function storageAhead(){
   return false
 }
 function refreshMenu(){
-  if(mode!=='menu'||stale)return;
+  if(gateLocked||!profile||mode!=='menu'||stale)return;
   try{
-    if(storageAhead()){rev=0;stale=false;prevSave='';restore()}
+    if(storageAhead()){stale=true;showSync()}
   }catch{autoOK=false}
 }
 window.addEventListener('focus',refreshMenu);
 window.addEventListener('storage',e=>{if(storeKeys.includes(e.key))refreshMenu()});
+const $=id=>document.getElementById(id);
+// Online edition. No password or save ticket is written to browser storage.
+const gate=$('gate'),door=$('door'),loginField=$('loginField'),secretField=$('secretField'),nextStep=$('nextStep');
+const readLocal=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const putLocal=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+const nickOK=s=>/^[а-яёa-z0-9_-]{3,16}$/i.test(s);
+const typedNick=()=>loginField.value.normalize('NFKC').trim().toLowerCase();
+const correctCode=()=>/^[а-яёa-z0-9]{6,8}$/i.test(secretField.value);
+let gateLocked=true,profile=null,authStep='hello',working=false,firstProof='',loginLayout=null,askChoice=null,legacyPlay=null;
+// People who played before logins already have two local slots. Read only,
+// and keep both until AND after a successful import into a brand new profile.
+let foundOld=null,originalBrowser=false,importing=false,recovery=null,copyPending=null;
+const extraStep=$('extraStep');
+function priorGame(){
+  if(readLocal('druzi.claimed.v1'))return null;
+  let latest=0,old=null;
+  for(const suffix of ['a','b']){
+    try{
+      const item=JSON.parse(readLocal(saveKey+'.'+suffix));
+      if(!item||!Number.isSafeInteger(item.rev)||item.rev<=latest||item.check!==seal(JSON.stringify([item.rev,item.code,item.scene])))continue;
+      const p=unpackSave(JSON.stringify(item));
+      if(p){latest=item.rev;old=p}
+    }catch{}
+  }
+  return old
+}
+function rememberImport(){
+  if(!originalBrowser||!profile)return;
+  putLocal('druzi.claimed.v1',profile.id);
+  const oldFriends=readLocal('druzi.pairs.1');
+  if(oldFriends&&!readLocal(clubKey))putLocal(clubKey,oldFriends)
+}
+// No old PIN is stored. The trusted device keeps a non-exportable signing
+// key in IndexedDB. Registration needs a valid ticket, never just a login.
+const asHex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('');
+function localDevice(nick,value){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('druzi.device.1',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('device');
+    req.onerror=req.onblocked=()=>reject(Error('device'));
+    req.onsuccess=()=>{
+      const db=req.result;
+      try{
+        const tx=db.transaction('device',value===undefined?'readonly':'readwrite'),os=tx.objectStore('device');
+        const op=value===undefined?os.get(nick):value===null?os.delete(nick):os.put(value,nick);
+        tx.oncomplete=()=>{db.close();resolve(op.result)};
+        tx.onabort=tx.onerror=()=>{db.close();reject(Error('device'))}
+      }catch(e){db.close();reject(e)}
+    }
+  })
+}
+async function rememberDevice(){
+  const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+  const pub=asHex(await crypto.subtle.exportKey('raw',pair.publicKey));
+  const device=asHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pub)));
+  const entry={key:pair.privateKey,device};
+  const nick=profile.login;
+  await localDevice(nick,entry);
+  try{
+    if(!(await localDevice(nick))?.key)throw Error();
+    const res=await requestProfile('trust',{login:nick,ticket:profile.ticket,pub});
+    if(res.device!==device)throw Error()
+  }catch(e){await localDevice(nick,null).catch(()=>{});throw e}
+}
+function deviceText(active){
+  $('manageDevice').textContent=active?'Отвязать телефон':'Это мой телефон';
+  $('deviceHint').textContent=active?'На этом устройстве можно сменить пароль при входе. Отвяжи его, если телефоном пользуется кто-то ещё.':'Хочешь менять забытый пароль? Разреши это только на своём личном устройстве.';
+  $('manageDevice').dataset.on=active?'1':'0'
+}
+async function probeDevice(){
+  if(profile.phone){
+    if(profile.guest)return;
+    const active=(phoneAccount(profile.login)?.until||0)>Date.now();deviceText(active);
+    $('deviceHint').textContent=active?'Этот браузер может сменить забытый пароль.':'На личном телефоне можно включить смену забытого пароля.';
+    $('manageDevice').disabled=false;return
+  }
+  $('manageDevice').disabled=true;
+  const entry=await localDevice(profile.login).catch(()=>null);
+  if(entry){
+    try{
+      const res=await requestProfile('challenge',{login:profile.login,device:entry.device});
+      deviceText(!!res.nonce)
+    }catch(e){
+      if(e.status===401)await localDevice(profile.login,null).catch(()=>{});
+      deviceText(false)
+    }
+  }else deviceText(false);
+  $('manageDevice').disabled=false
+}
+function openSettingsGate(){
+  $('vault').hidden=true;screenCanvas.inert=true;gate.hidden=false;gateLocked=true;
+  $('keyStatus').textContent='';working=false;firstProof='';release();
+  loginField.value=profile.login;fitGate()
+}
+function closeSettingsGate(message=''){
+  recovery=null;working=false;firstProof='';secretField.value='';
+  gate.hidden=true;gateLocked=false;screenCanvas.inert=false;loginLayout=null;
+  $('vault').hidden=false;sizeVault();showSync();$('keyStatus').textContent=message;
+  $('changeCode').focus({preventScroll:true});probeDevice()
+}
+$('manageDevice').onclick=()=>{
+  if(working||profile.expired)return;
+  const off=$('manageDevice').dataset.on==='1';
+  openSettingsGate();
+  if(profile.phone)return saveChoice(off?'Отвязать телефон?':'Это твой личный телефон?',off?'Сменить пароль можно будет только после входа.':'В течение 90 дней любой, кто возьмёт это устройство, сможет изменить пароль этого профиля.',off?'Отвязать':'Да, доверять','Отмена',ok=>{
+    if(!ok)return closeSettingsGate();
+    const entry=phoneAccount(profile.login);
+    if(!entry||entry.id!==profile.id||!putLocal(phoneKey(profile.login),JSON.stringify({...entry,until:off?0:Date.now()+90*86400000})))return closeSettingsGate('Не удалось сохранить выбор.');
+    phoneEntry=phoneAccount(profile.login);closeSettingsGate(off?'Телефон отвязан.':'Телефон привязан.')
+  });
+  saveChoice(off?'Отвязать телефон?':'Это твой личный телефон?',off?'Для восстановления снова понадобится вход в профиль. Прогресс останется на месте.':
+    'На 90 дней этот браузер сможет менять твой пароль. Любой, кто берёт твой телефон, тоже сможет. Прежний телефон отвяжется.',
+    off?'Отвязать':'Да, доверять','Отмена',async ok=>{
+      if(!ok)return closeSettingsGate();
+      working=true;gateControls();$('gateNote').textContent='Сохраняю…';
+      try{
+        if(off){
+          await requestProfile('trust',{login:profile.login,ticket:profile.ticket,off:true});
+          await localDevice(profile.login,null).catch(()=>{})
+        }else await rememberDevice();
+        closeSettingsGate(off?'Телефон отвязан.':'Готово! Если забудешь пароль, нажми «Забыла пароль?» в этом браузере.')
+      }catch(e){closeSettingsGate(e.status===401?'Войди заново.':'Проверь интернет и разреши браузеру сохранять данные.')}
+    })
+};
+$('changeCode').onclick=async()=>{
+  if(working||profile.expired)return;
+  working=true;
+  if(profile.busy)await profile.busy;
+  if(profile.pending&&!profile.conflict)await syncNow();
+  if(profile.expired){working=false;return}
+  openSettingsGate();recovery={session:true,login:profile.login};
+  startNewSecret()
+};
+function startNewSecret(){
+  firstProof='';
+  gateView('replace','Придумай новый пароль','Профиль «'+recovery.login+'». От 6 до 8 букв или цифр. Все покупки и этажи останутся.','Дальше','Отмена')
+}
+function stopReset(){
+  firstProof='';secretField.value='';
+  if(recovery?.session)return closeSettingsGate();
+  recovery=null;beginCode()
+}
+async function forgotten(){
+  if(working)return;
+  const login=typedNick();if(!nickOK(login))return beginName();
+  secretField.value='';working=true;gateControls();$('gateNote').textContent='Проверяю телефон…';
+  const unavailable=()=>saveChoice('Нет привязки','Сменить забытый пароль можно в браузере, который ты заранее привязала в профиле.','Назад','',()=>beginCode());
+  if(phoneMode){
+    if(!phoneEntry||phoneEntry.until<Date.now()||!phoneEntry.until)return unavailable();
+    recovery={login};return startNewSecret()
+  }
+  try{
+    const entry=await localDevice(login).catch(()=>null);
+    if(!entry)return unavailable();
+    const res=await requestProfile('challenge',{login,device:entry.device});
+    if(!res.nonce)return unavailable();
+    recovery={login,entry,nonce:res.nonce};startNewSecret()
+  }catch(e){
+    if(e.status===401)return unavailable();
+    gateError('Проверь интернет и попробуй снова.')
+  }
+}
+async function replaceSecret(proof){
+  if(authStep==='replace'){
+    firstProof=proof;
+    return gateView('replaceAgain','Повтори новый пароль','После смены пароля на других устройствах нужно будет войти заново.','Сменить пароль','Отмена')
+  }
+  if(proof!==firstProof){secretField.value='';return gateError('Пароли не совпали. Введи новый пароль ещё раз.')}
+  const {login,session,entry,nonce}=recovery;
+  const payload={login,proof};
+  $('gateNote').textContent='Меняю пароль…';
+  try{
+    if(session)payload.ticket=profile.ticket;
+    else{
+      payload.device=entry.device;
+      const msg=JSON.stringify(['druzi-change-1',login,entry.device,nonce,proof]);
+      payload.signature=asHex(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},entry.key,new TextEncoder().encode(msg)))
+    }
+    const result=await requestProfile('change',payload);
+    firstProof='';secretField.value='';recovery=null;
+    if(session){
+      profile.ticket=result.ticket;
+      await localDevice(login,null).catch(()=>{});
+      closeSettingsGate('Пароль изменён! Для восстановления привяжи свой телефон заново.');
+      if(profile.pending)syncNow();
+    }else{
+      saveChoice('Пароль изменён!','Теперь входи в «'+login+'» с новым паролем. Твоя игра сохранена.','Продолжить','',()=>loadProfile({...result,login}))
+    }
+  }catch(e){
+    if(e.status===401||e.status===409){
+      if(session)return closeSettingsGate('Войди снова. Срок входа закончился.');
+      stopReset();return gateError('Телефон больше не привязан. Проверь, какой браузер ты открыла.')
+    }
+    gateError('Нет ответа. Проверь интернет. Если пароль уже сменился, войди с новым паролем.')
+  }
+}
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fitGate(){
+  if(!gateLocked)return;
+  const vv=window.visualViewport;
+  const width=vv?.width||innerWidth,height=vv?.height||innerHeight;
+  Object.assign(gate.style,{width:width+'px',height:height+'px',left:(vv?.offsetLeft||0)+'px',top:(vv?.offsetTop||0)+'px'});
+  gate.classList.toggle('tiny',height<330||height<innerHeight*.72);
+  loginLayout=null
+}
+function drawLogin(){
+  if(!loginLayout||loginLayout.W!==W||loginLayout.H!==H){
+    const bounds=door.getBoundingClientRect(),side=bounds.left>innerWidth*.28;
+    const free=side?H:max(1,bounds.top*unit),wide=side?bounds.left*unit:W;
+    const x=wide*.5,y=free*.964,s=min(wide/540,free/690),ls=min(wide/640,free/680);
+    const bg=image(W,H,()=>{
+      titleBg(x,y,s);
+      if(free>90){
+        logo(x,free*.165,ls);
+        text('Кристальное эхо',x,free*.33,39*ls,'#ffec92','#0d3042',6*ls,900,'center',wide*.87);
+        oval(x,y+3*s,145*s,17*s,'#02273888');light(x,y-200*s,245*s,'#92ffb993')
+      }
+    },min(ratio,1.9));
+    loginLayout={W,H,x,y,s,bg}
+  }
+  const {x,y,s,bg}=loginLayout,t=reduced?0:clock;
+  c.drawImage(bg,0,0,W,H);
+  if(s>.05){
+    gardenFriend(0,x,y,s*397,t,0,1,.16+.15*sin(t*2),false,0);
+    for(let i=0;i<10;i++){
+      const a=i/10*tau+t*.29;
+      glint(x+sin(a)*(187+i%3*12)*s,y-174*s+cos(a)*165*s,(7+sin(t*3+i*5)*3)*s,i%2?white:gold)
+    }
+  }
+}
+function gateView(step,title,hint,button,other=''){
+  working=false;authStep=gate.dataset.step=step;
+  $('gateTitle').textContent=title;$('gateHint').textContent=hint;$('gateNote').textContent='';
+  loginField.hidden=step!=='nick';secretField.hidden=!['secret','repeat','replace','replaceAgain'].includes(step);
+  if(!secretField.hidden){secretField.value='';secretField.autocomplete=(step!=='secret'||register)?'new-password':'current-password'}
+  $('entryLine').hidden=secretField.hidden&&loginField.hidden;
+  nextStep.textContent=button;$('instead').textContent=other;
+  const n=step==='replace'?1:step==='replaceAgain'?2:['nick','secret','repeat'].indexOf(step);
+  $('stepCount').hidden=n<0;$('stepCount').textContent=['Логин','Пароль','Повтор пароля'][n]?'Шаг '+(n+1)+' · '+['Логин','Пароль','Повтор пароля'][n]:'';
+  $('steps').toggleAttribute('data-two',!register&&!recovery);$('steps').hidden=n<0;Array.from($('steps').children).forEach((item,i)=>item.classList.toggle('on',i===n));
+  gateControls();fitGate();
+  const focus=step==='nick'?loginField:!secretField.hidden?secretField:nextStep;
+  gate.scrollTop=0;
+  if(step!=='hello'){focus.focus({preventScroll:true});if(step==='nick')focus.select()}
+}
+function gateControls(){
+  const writing=!$('entryLine').hidden;
+  const valid=!writing||(authStep==='nick'?nickOK(typedNick()):correctCode());
+  nextStep.disabled=working||!valid;
+  $('instead').disabled=working;
+  loginField.disabled=working||loginField.hidden;secretField.disabled=working||secretField.hidden;
+  $('otherLine').hidden=!$('instead').textContent;
+  $('extraLine').hidden=register||authStep!=='secret';
+  extraStep.textContent=phoneMode&&webGame?'Другой вход':'Забыла пароль?';
+  extraStep.disabled=working;
+  $(valid?'primary':'entryLine').append($('cue'));$('cue').toggleAttribute('hidden',working||authStep==='choice');
+  loginLayout=null
+}
+function gateError(message){
+  working=false;$('gateNote').textContent=message;
+  gateControls();
+  if(!secretField.hidden){secretField.focus({preventScroll:true});secretField.select()}
+}
+async function makeProof(nick,code){
+  const bytes=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',bytes.encode(code),'PBKDF2',false,['deriveBits']);
+  const out=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes.encode('Druzi.echo.profile.v1:'+nick),iterations:600000},key,256);
+  return Array.from(new Uint8Array(out),b=>b.toString(16).padStart(2,'0')).join('')
+}
+// Accounts for the published site and for a phone which cannot reach it.
+// A phone profile never passes its verifier to the cloud.
+const onPages=location.origin==='https://terrifickook.github.io';
+const webGame=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+const server=onPages?'https://druzi-echo.mrdinar.chatgpt.site':'';
+let chosePhone=false,register=false,primaryRegister=true,phoneMode=false,phoneEntry=null,serverOnly=false;
+const phoneKey=login=>'druzi.phone.1.'+login;
+function phoneAccount(login){
+  try{
+    const p=JSON.parse(readLocal(phoneKey(login)));
+    if(p&&/^phone-[a-f0-9]{32}$/.test(p.id)&&/^[a-f0-9]{64}$/.test(p.check))return p
+  }catch{}
+  return null
+}
+function writable(){
+  try{const key='druzi.check.'+Math.random();localStorage.setItem(key,'1');const ok=localStorage.getItem(key)==='1';localStorage.removeItem(key);return ok}catch{return false}
+}
+function startGuest(){
+  profile={id:'guest',login:'Гость',phone:true,guest:true,mark:'druzi.guest'};
+  clubKey='druzi.pairs.1.guest';storeKeys[0]=saveKey+'.guest.a';storeKeys[1]=saveKey+'.guest.b';
+  newLocal();autoOK=false;enterGame(foundOld||blank(),false)
+}
+function homeGate(){
+  register=importing=serverOnly=chosePhone=false;recovery=phoneEntry=null;phoneMode=!webGame;
+  firstProof='';secretField.value='';foundOld=priorGame();originalBrowser=!!foundOld;
+  loginField.value=readLocal('druzi.nick')||'';
+  primaryRegister=!!foundOld||!loginField.value;
+  const title=foundOld?'Нашла твою игру!':primaryRegister?'Добро пожаловать!':'С возвращением!';
+  const hint=foundOld?shortSave(foundOld)+'. Зарегистрируйся, чтобы продолжить эту игру.':
+    primaryRegister?(webGame?'Создай свой профиль. Я буду сама сохранять твои этажи и монеты.':'Создай профиль в этом браузере. Игра сохранится на этом устройстве.'):
+      'Твой логин «'+loginField.value+'». Войди, чтобы продолжить игру.';
+  if(!window.crypto?.subtle||!webGame&&!writable())return noStorage();
+  gateView('hello',title,hint,primaryRegister?'Зарегистрироваться':'Войти',primaryRegister?'Войти':'Зарегистрироваться')
+}
+function noStorage(){
+  saveChoice('Браузер не сохраняет игру','Открой игру в обычном браузере. Временная игра исчезнет, когда закроешь вкладку.','Играть временно','Повторить',ok=>ok?startGuest():location.reload())
+}
+async function chooseAccount(make){
+  register=make;importing=!!(register&&foundOld);serverOnly=false;
+  loginField.value=make?'':readLocal('druzi.nick')||'';
+  chosePhone=false;
+  if(register&&webGame){
+    working=true;gateControls();$('gateNote').textContent='Проверяю связь…';
+    try{if(!(await requestProfile('ready',{})).ready)throw Error()}catch{return offerPhone()}
+  }
+  beginName()
+}
+function beginName(){
+  firstProof='';secretField.value='';phoneEntry=null;phoneMode=chosePhone||!webGame;serverOnly=false;
+  if(register)return gateView('nick','Придумай логин',phoneMode?'Профиль на этом устройстве. Ник от 3 до 16 букв или цифр.':'От 3 до 16 букв или цифр. Выбери игровой ник без настоящего имени.','Дальше','Назад');
+  gateView('nick','Введи логин','Напиши ник, который выбрала при регистрации.','Дальше','Назад')
+}
+function beginCode(){
+  firstProof='';
+  const login=typedNick();
+  phoneEntry=serverOnly?null:phoneAccount(login);
+  if(register&&phoneEntry)return gateError('Здесь уже есть такой профиль. Нажми «Назад» и выбери «Войти» или придумай другой логин.');
+  phoneMode=chosePhone||!webGame||!!phoneEntry;
+  if(register)return gateView('secret','Придумай пароль','От 6 до 8 букв или цифр. Только для игры. Не сообщай его другим.','Дальше','Изменить логин');
+  gateView('secret','Введи пароль','Профиль «'+login+'»'+(phoneMode?' на этом устройстве.':'.'),'Войти','Изменить логин')
+}
+function gateBack(){
+  if(working)return;
+  if(authStep==='choice')return chooseSave(false);
+  if(recovery)return stopReset();
+  if(authStep==='hello')return chooseAccount(!primaryRegister);
+  if(authStep==='nick')return homeGate();
+  if(authStep==='repeat')return beginCode();
+  beginName()
+}
+$('instead').onclick=gateBack;
+extraStep.onclick=()=>{
+  if(working)return;
+  if(phoneMode&&webGame&&!register){
+    saveChoice('Какой профиль нужен?','В этом браузере есть профиль «'+typedNick()+'». Можно открыть и одноимённый профиль в сети.','Профиль в сети','Забыла пароль',cloud=>{
+      if(cloud){serverOnly=true;beginCode()}else forgotten()
+    })
+  }else forgotten()
+};
+async function requestProfile(route,b){
+  if(!webGame)throw Error('offline');
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),route==='ready'?3700:14000);
+  try{
+    const r=await fetch(server+'/profile/'+route,{method:'POST',headers:{'Content-Type':'application/json'},
+      credentials:'omit',cache:'no-store',redirect:'error',body:JSON.stringify(b),keepalive:route==='save'||route==='leave',signal:ctrl.signal});
+    if(!r.headers.get('content-type')?.includes('application/json'))throw Error('offline');
+    const result=await r.json();
+    if(!r.ok)throw Object.assign(Error('profile'),{status:r.status,result});
+    return result
+  }finally{clearTimeout(timer)}
+}
+function offerPhone(){
+  firstProof='';secretField.value='';
+  if(!writable())return noStorage();
+  saveChoice('Сервер недоступен','Можно создать профиль только на этом устройстве. Игра сохранится в этом браузере. На другом телефоне этот профиль не откроется.','Создать здесь','Назад',ok=>{
+    if(!ok)return homeGate();
+    chosePhone=true;beginName()
+  })
+}
+function makePhoneID(){return 'phone-'+asHex(crypto.getRandomValues(new Uint8Array(16)))}
+function registerPhone(login,check){
+  const key=phoneKey(login),value=JSON.stringify({id:phoneEntry.id,check});
+  if(readLocal(key)!==null)throw Object.assign(Error('exists'),{status:409});
+  if(!putLocal(key,value)||readLocal(key)!==value)throw Error('storage');
+  return phoneAccount(login)
+}
+function phoneLogin(login,entry,game=null){
+  profile={login,id:entry.id,phone:true,mark:'druzi.ack.'+entry.id};
+  putLocal('druzi.nick',login);
+  storeKeys[0]=saveKey+'.'+entry.id+'.a';storeKeys[1]=saveKey+'.'+entry.id+'.b';
+  clubKey='druzi.pairs.1.'+entry.id;
+  newLocal();
+  if(game&&!data.started){
+    data=game;pet=game.pet;
+    const value=packProgress();
+    if(writeCache(value)){writeCache(value);rememberImport()}
+  }
+  enterGame(data,false)
+}
+async function setPhonePassword(proof){
+  if(authStep==='replace'){
+    firstProof=proof;
+    return gateView('replaceAgain','Повтори пароль','Прогресс останется в этом браузере.','Сменить пароль','Отмена')
+  }
+  if(proof!==firstProof)return gateError('Пароли не совпадают. Повтори новый пароль.');
+  const {login,session}=recovery,entry=phoneAccount(login);
+  if(!entry||entry.id!==phoneEntry.id||entry.check!==phoneEntry.check)return gateError('Войди заново. Профиль изменился.');
+  if(!putLocal(phoneKey(login),JSON.stringify({id:entry.id,check:proof})))return gateError('Не удалось сохранить пароль.');
+  phoneEntry=phoneAccount(login);
+  firstProof='';secretField.value='';recovery=null;
+  if(session)return closeSettingsGate('Пароль изменён.');
+  phoneLogin(login,phoneEntry)
+}
+door.onsubmit=async e=>{
+  e.preventDefault();
+  if(working||nextStep.disabled)return;
+  if(authStep==='choice')return chooseSave(true);
+  if(authStep==='hello')return chooseAccount(primaryRegister);
+  if(authStep==='nick')return beginCode();
+  const login=recovery?.login||typedNick(),create=authStep==='repeat';
+  if(!nickOK(login))return beginName();
+  if(!correctCode())return;
+  working=true;gateControls();$('gateNote').textContent=create?'Создаю профиль…':'Проверяю…';
+  try{
+    if(phoneMode&&!phoneEntry){
+      if(!register)return gateError('Такого профиля в этом браузере нет. Проверь логин или зарегистрируйся.');
+      phoneEntry={id:makePhoneID()}
+    }
+    const proof=await makeProof(phoneMode?'local:'+phoneEntry.id+':'+login:login,secretField.value);
+    secretField.value='';
+    if(recovery)return phoneMode?await setPhonePassword(proof):await replaceSecret(proof);
+    if(register&&!create){
+      firstProof=proof;
+      const hint=importing?'Сохраню игру в «'+login+'». '+shortSave(foundOld)+'.':
+        phoneMode?'Профиль «'+login+'» сохранится только здесь, в этом браузере.':'С логином «'+login+'» можно входить в игру и с другого устройства.';
+      return gateView('repeat','Повтори пароль',hint,'Создать профиль','Назад')
+    }
+    if(create&&proof!==firstProof)return gateError('Пароли не совпали. Введи первый пароль ещё раз.');
+    if(phoneMode){
+      if(create)phoneEntry=registerPhone(login,proof);
+      if(!phoneEntry||proof!==phoneEntry.check)return gateError('Пароль не подошёл. Попробуй ещё раз.');
+      firstProof='';return phoneLogin(login,phoneEntry,importing?foundOld:null)
+    }
+    const initial=importing&&create?JSON.stringify({code:encode(foundOld),scene:foundOld.scene||null}):null;
+    const result=await requestProfile('enter',{login,proof,create,initial});
+    if(result.confirm)return saveChoice('Логин не найден','Проверь, как пишется «'+login+'», или создай новый профиль.','Проверить логин','Зарегистрироваться',back=>back?beginName():chooseAccount(true));
+    if(!result.ticket||!result.id)throw Error();
+    firstProof='';copyPending=!!initial;loadProfile({...result,login})
+  }catch(err){
+    if(err.status===409){beginName();return gateError('Логин уже занят. Выбери другой или войди в свой профиль.')}
+    if(err.status===401)return gateError('Пароль не подошёл. Попробуй ещё раз.');
+    if(err.status===429)return gateError('Много попыток. Попробуй через '+Math.ceil((err.result?.wait||600)/60)+' мин.');
+    if(phoneMode)return gateError('Браузер не смог сохранить профиль. Открой игру в обычной вкладке.');
+    if(register)return gateError('Проверь интернет. Если профиль уже создан, вернись к кнопке «Войти».');
+    saveChoice('Нет связи с сервером','Твой сетевой профиль остался на месте. Проверь соединение или создай другой профиль только на этом устройстве.','Попробовать снова','Другой профиль',again=>again?beginCode():homeGate())
+  }
+};
+
+
+for(const el of [loginField,secretField]){
+  el.oninput=()=>{
+    const s=el.value;
+    $('gateNote').textContent=el===loginField&&s&&!/^[а-яёa-z0-9_-]+$/i.test(s)?'Можно использовать буквы, цифры, дефис и знак _':
+      el===secretField&&s&&!/^[а-яёa-z0-9]+$/i.test(s)?'Подойдут буквы и цифры без пробелов.':'';
+    gateControls()
+  };
+  el.onkeydown=e=>{
+    if(e.key==='Escape'||el===secretField&&e.key==='Backspace'&&!el.value){
+      e.preventDefault();gateBack()
+    }
+  }
+}
+gate.addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return;
+  const list=[loginField,secretField,nextStep,$('instead'),extraStep].filter(el=>!el.disabled&&el.offsetWidth);
+  e.preventDefault();if(!list.length)return;
+  list[(list.indexOf(document.activeElement)+(e.shiftKey?-1:1)+list.length)%list.length].focus()
+});
+function startGate(){
+  homeGate();
+  window.visualViewport?.addEventListener('resize',fitGate);
+  window.visualViewport?.addEventListener('scroll',fitGate);
+  window.addEventListener('resize',fitGate);
+  if(typeof ResizeObserver==='function')new ResizeObserver(()=>{loginLayout=null}).observe(door)
+}
+function chooseSave(first){
+  const action=askChoice;if(!action)return;askChoice=null;action(first)
+}
+function saveChoice(title,description,one,two,action){
+  askChoice=action;
+  gateView('choice',title,description,one,two)
+}
+function shortSave(p){return 'Этаж '+p.run.n+' · '+p.coins+' монет · '+roster[p.who].name}
+function unpackSave(value){
+  if(!value)return null;
+  try{
+    const item=JSON.parse(value),p=decode(item.code);
+    if(p){p.scene=p.migrated?null:item.scene;return p}
+  }catch{}
+  return null
+}
+function packProgress(){return JSON.stringify({code:encode(data),scene:data.scene||null})}
+function newLocal(){
+  rev=0;prevSave='';stale=saveFault=recovered=false;autoOK=true;
+  data=blank();pet=-1;restore()
+}
+function loadProfile(remote){
+  const cloudData=unpackSave(remote.snapshot);
+  if(remote.snapshot&&!cloudData){
+    return saveChoice('Не получается открыть игру','Профиль сохранён. Обнови страницу, чтобы проверить версию игры.','Обновить','',()=>location.reload())
+  }
+  profile={...remote,pending:null,issue:'',timer:0,busy:null,version:remote.revision,lastSend:0,mark:'druzi.ack.'+remote.id};
+  putLocal('druzi.nick',profile.login);
+  if(!remote.snapshot&&!readLocal('druzi.claimed.v1')){
+    newLocal();if(data.started)legacyPlay=data
+  }
+  storeKeys[0]=saveKey+'.'+remote.id+'.a';storeKeys[1]=saveKey+'.'+remote.id+'.b';
+  clubKey='druzi.pairs.1.'+remote.id;
+  newLocal();
+  let mark={};
+  try{mark=JSON.parse(readLocal(profile.mark))||{}}catch{}
+  const unsent=data.started&&rev>(mark.local||0);
+  profile.localValue=data.started?packProgress():null;
+  if(unsent&&profile.localValue!==remote.snapshot){
+    if(cloudData&&mark.version!==remote.revision){
+      const stamp=time=>time?new Date(time).toLocaleString('ru-RU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+      let localTime;try{localTime=JSON.parse(readLocal(storeKeys[rev%2])).saved}catch{}
+      return saveChoice('Две версии игры','В профиле '+shortSave(cloudData)+'. На телефоне '+shortSave(data)+'. Какую оставить?','Профиль '+stamp(remote.updated),'Телефон '+stamp(localTime),useCloud=>enterGame(useCloud?cloudData:data,!useCloud))
+    }
+    return enterGame(data,true)
+  }
+  if(!cloudData&&legacyPlay&&!data.started){
+    return saveChoice('Нашла твою игру!','Здесь уже есть игра: '+shortSave(legacyPlay)+'. Перенести её в профиль «'+remote.login+'»?','Забрать мою игру','Начать с нуля',take=>{
+      if(take){
+        putLocal('druzi.claimed.v1',profile.id);
+        const oldFriends=readLocal('druzi.pairs.1');
+        if(oldFriends&&!readLocal(clubKey))putLocal(clubKey,oldFriends)
+      }
+      enterGame(take?legacyPlay:blank(),take)
+    })
+  }
+  enterGame(cloudData||blank(),false)
+}
+function enterGame(p,dirty){
+  if(copyPending){rememberImport();copyPending=false}
+  importing=false;foundOld=null;originalBrowser=false;
+  data=p;pet=p.pet;legacyPlay=null;
+  working=false;gateLocked=false;gate.hidden=true;loginLayout=null;$('gateNote').textContent='';
+  screenCanvas.inert=false;screenCanvas.focus({preventScroll:true});
+  if(data.started&&!profile.phone){
+    if(dirty){persist(true);syncNow()}
+    else{
+      const payload=packProgress();prevSave=encode(data);
+      if(profile.localValue!==payload){writeCache(payload);writeCache(payload)}
+      acknowledge(rev)
+    }
+    if(rollDay())persist(true)
+  }
+  resize();checkRoomLink();startLesson()
+}
+function checkRoomLink(){
+  const code=parseInvite(location.hash);
+  if(!gateLocked&&code&&mode==='menu'){if(lesson>=0)teach(-1);$('inviteText').value='Druzi-'+code;openClub()}
+}
+window.addEventListener('hashchange',checkRoomLink);
+// Two local slots per player and a separate acknowledgement. Unsent changes survive a reload.
+function writeCache(value){
+  const {code,scene}=JSON.parse(value),next=rev+1;
+  try{
+    if(stale||storageAhead()){stale=true;return false}
+    const key=storeKeys[next%2];
+    const raw=JSON.stringify({rev:next,code,scene,saved:Date.now(),check:seal(JSON.stringify([next,code,scene]))});
+    localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error();
+    rev=next;autoOK=true;saveFault=false;return true
+  }catch{autoOK=false;return false}
+}
+function acknowledge(local){
+  if(!stale&&autoOK)putLocal(profile.mark,JSON.stringify({local,version:profile.version}))
+}
 function persist(force=false){
-  if(duo||!data.started)return;
+  if(gateLocked||!profile||duo||!data.started||stale)return;
   snapshot();recent=0;
   let code=encode(data);
   if(!force&&code===prevSave)return;
-  let scene=data.scene||null,next=rev+1;
-  try{
-    if(stale||storageAhead()){stale=true;autoOK=false;return}
-    let raw=JSON.stringify({rev:next,code,scene,check:seal(JSON.stringify([next,code,scene]))});
-    const key=storeKeys[next%2];
-    localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error();
-    rev=next;prevSave=code;autoOK=true;saveFault=false
-  }catch{autoOK=false}
+  prevSave=code;
+  const value=JSON.stringify({code,scene:data.scene||null});
+  if(profile.phone){
+    if(profile.guest)return;
+    if(value!==profile.snapshot||!autoOK){
+      if(writeCache(value)){profile.snapshot=value;profile.issue=''}else if(!stale)profile.issue='Игра не сохранена';
+    }
+    showSync();return
+  }
+  if(value===profile.pending?.value||(!profile.pending&&!profile.busy&&value===profile.snapshot))return;
+  writeCache(value);
+  if(stale){showSync();return}
+  profile.pending={local:rev,value};
+  if(!profile.busy&&(!profile.timer||force))queueSync(force?200:max(500,profile.lastSend+4700-Date.now()))
 }
-function storeBoth(){persist(true);persist(true)}
+function storeBoth(){persist(true);if(profile?.phone&&!profile.guest&&!stale&&profile.snapshot&&autoOK)writeCache(profile.snapshot);if(profile?.pending&&!stale&&autoOK){writeCache(profile.pending.value);profile.pending.local=rev}}
+function queueSync(delay){
+  if(!profile||profile.conflict||stale||profile.expired)return;
+  clearTimeout(profile.timer);
+  profile.timer=setTimeout(()=>{profile.timer=0;syncNow()},delay)
+}
+async function syncNow(){
+  if(!profile||profile.conflict||profile.expired||stale)return;
+  clearTimeout(profile.timer);profile.timer=0;
+  if(profile.busy)return profile.busy;
+  const batch=profile.pending;
+  if(!batch)return;
+  profile.lastSend=Date.now();
+  profile.busy=(async()=>{
+    try{
+      const answer=await requestProfile('save',{ticket:profile.ticket,revision:profile.version,snapshot:batch.value});
+      if(!Number.isSafeInteger(answer.revision))throw Error();
+      profile.version=answer.revision;profile.snapshot=batch.value;
+      if(profile.pending===batch)profile.pending=null;
+      profile.issue='';acknowledge(batch.local)
+    }catch(err){
+      if(err.status===409){profile.conflict=true;profile.issue='Две версии. Войди снова'}
+      else if(err.status===401){profile.expired=true;profile.issue='Пора войти заново'}
+      else profile.issue=autoOK?'Пока только на телефоне':'Нет связи. Игра не сохранена'
+    }finally{
+      profile.busy=null;
+      if(profile.pending)queueSync(profile.issue?9000:document.hidden||mode!=='play'?20:3000);
+      showSync()
+    }
+  })();
+  showSync();
+  return profile.busy
+}
 function statusLine(){
-  if(stale)return 'Другая вкладка играет. Сохрани код!';
-  if(!autoOK)return 'Нет автосохранения. Скопируй код!';
-  if(saveFault)return 'Нужен код для восстановления';
+  if(stale)return 'Открыта другая игра. См. профиль';
+  if(profile?.guest)return 'Игра без сохранения';
+  if(profile?.phone&&!autoOK)return 'Нет сохранения в браузере';
+  if(profile?.issue)return profile.issue;
+  if(saveFault)return 'Проверь сохранение в профиле';
   if(recovered)return 'Загружена запасная копия';
   return ''
 }
-const $=id=>document.getElementById(id);
+function showSync(){
+  if(!profile||$('vault').hidden)return;
+  $('profileName').textContent=profile.login;
+  $('profileStats').textContent=shortSave(data);
+  $('profileKind').textContent=profile.guest?'Временная игра':profile.phone?'Профиль на этом устройстве':'Профиль в сети';
+  $('saveInfo').textContent=profile.guest?'Игра до закрытия страницы.':profile.phone?'Открывай игру в этом же браузере. Если удалить данные сайта, пропадут и профиль, и игра.':'На другом устройстве открой игру и войди с тем же логином и паролем. Друзья и настройки остаются в этом браузере.';
+  if(profile.phone){
+    $('syncState').textContent=stale?'Открыта другая вкладка.':!autoOK||profile.guest?'Игра не сохраняется':saveFault?'Сохранение повреждено':data.started?'✓ Игра сохранена на устройстве':'Профиль готов к игре';
+    $('saveState').textContent=profile.guest?'Открой сайт в обычной вкладке браузера.':stale?'Продолжай в той вкладке или войди заново.':!autoOK?'Проверь, разрешено ли браузеру сохранять данные.':'Прогресс сохраняется сам.';
+    $('changeCode').hidden=$('manageDevice').hidden=$('deviceHint').hidden=!!profile.guest;
+    $('syncAgain').hidden=true;return
+  }
+  $('syncState').textContent=stale?'Открыта другая вкладка.':profile.issue||(profile.pending?'Сохраняю…':data.started?'✓ Игра сохранена в профиле':'Профиль готов к игре');
+  $('saveState').textContent=stale?'Продолжай в той вкладке или войди заново.':
+    profile.conflict?'На другом устройстве есть изменения. Войди снова и выбери, какую игру оставить.':
+    profile.expired?'Войди снова, чтобы отправить изменения.':
+    profile.issue?'Проверь интернет. Снова попробую сохранить автоматически.':
+    autoOK?'Прогресс сохраняется сам.':'Телефон не хранит копию. Дождись сохранения перед выходом.';
+  $('syncAgain').hidden=!profile.issue||profile.conflict||profile.expired||stale;
+  $('syncAgain').disabled=!!profile.busy;
+  $('leaveProfile').textContent=stale||profile.conflict||profile.expired?'Войти заново':'Сменить игрока';
+  $('leaveProfile').disabled=!!profile.busy||!!(profile.pending&&!autoOK);
+  $('changeCode').disabled=!!profile.busy||!!profile.expired;
+
+}
+$('syncAgain').onclick=()=>syncNow();
+$('leaveProfile').onclick=async()=>{
+  if(working||profile.busy)return;
+  working=true;
+  if(profile.pending&&!profile.conflict&&!profile.expired&&!stale){
+    await syncNow();
+    if(profile.pending){working=false;showSync();return}
+  }
+  gateLocked=true;$('leaveProfile').disabled=true;$('syncState').textContent='Выходим…';
+  if(!profile.phone)await Promise.race([requestProfile('leave',{ticket:profile.ticket}).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2400))]);
+  if(webGame)history.replaceState(null,'',location.pathname+location.search);location.reload()
+};
+window.addEventListener('online',()=>{if(profile?.pending)syncNow()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!gateLocked)location.reload()});
+
+// First visit: point at real menu and HUD controls. Never advance the game
+// clock or touch the player's saved run while a tip is over the level.
+let lesson=-1,tourButton=null,lessonNext=null,lessonSince=0,lessonProfile=false;
+const guideKey=()=> 'druzi.steps.1.'+profile.id;
+function teach(n){
+  release();buttons=[];lesson=n;lessonSince=performance.now();lessonNext=null;
+  $('tourLive').textContent='';
+}
+function startLesson(){
+  if(!duo&&!gateLocked&&mode==='menu'&&!parseInvite(location.hash)&&!readLocal(guideKey()))teach(0)
+}
+function endLesson(){
+  if(lesson<0)return;
+  putLocal(guideKey(),'done');teach(-1);
+  if(mode==='play'&&level===1&&!duo&&!opened()){
+    hint(score?'Следуй за огоньками':'Коснись золотого кристалла!',3.3);
+    stepTime=0
+  }
+}
+function nextLesson(){
+  if(performance.now()-lessonSince<230||!lessonNext)return;
+  const go=lessonNext;lessonNext=null;go()
+}
+function startPractice(){
+  const play=tourButton?.action;
+  if(!play)return;
+  teach(-1);play();
+  if(mode==='play'&&!duo){
+    noteTime=0;stepTime=0;teach(2)
+  }else putLocal(guideKey(),'done')
+}
+function lessonAnchor(){
+  const {x,y,r,ex,ey,er}=controls();
+  const resume=data.started;
+  if(lesson===0){
+    const target=buttons.find(b=>b.action===openCode);
+    return {target,action:()=>{lessonProfile=true;teach(-1);openCode()},
+      title:'Твой профиль',lines:['Ты вошла как «'+profile.login+'».','Запомни свой пароль. Игра','сохраняется автоматически.'],
+      next:()=>teach(1)}
+  }
+  if(lesson===1)return {target:tourButton,action:nextLesson,
+    title:resume?'Продолжим игру':'Первый этаж',
+    lines:resume?['Нажми «Продолжить». Твой герой','вернётся на этаж '+data.run.n+'.','Для игры с другом есть «Онлайн».']:
+    ['Нажми «Играть офлайн».','Собери 4 кристалла и вернись','к лифту. Я покажу, как играть!'],
+    next:startPractice,cta:resume?'Продолжить':'Начать'};
+  if(lesson===2)return {target:{x,y,w:2*r,h:2*r},title:'Как двигаться',
+    lines:['Веди кружок в сторону, куда хочешь','пойти. Или коснись места на карте.','На компьютере подойдут стрелки.'],next:()=>teach(3)};
+  if(lesson===3)return {target:{x:ex,y:ey,w:2*er,h:2*er},title:member().skill,lines:[
+    data.who===0?'Кнопка с камертоном усыпляет':'Кнопка с камертоном включает',
+    data.who===0?'твистеров. А кнопка «Бег» выше':'силу героя. Кнопка «Бег» выше',
+    'ускоряет тебя, пока есть силы.'],next:()=>teach(4)};
+  const gem=items.filter(o=>!o.done&&!iceOn(o)).map(o=>({x:o.x-cam.x+W/2,y:o.y-cam.y+H/2-34,w:105,h:118}))
+    .filter(g=>g.x>padL+60&&g.x<W-padR-60&&g.y>padT+125&&g.y<H-padB-145)
+    .sort((a,b)=>Math.hypot(a.x-W/2,a.y-H/2)-Math.hypot(b.x-W/2,b.y-H/2))[0];
+  const target=gem||{x:padL+96,y:padT+47,w:161,h:66};
+  const go=()=>{endLesson();if(gem){goTo(gem);if(clickPath.length)noteTime=0}};
+  return {target,title:opened()?'Лифт открыт!':gem?'Поймай кристалл!':'Цель этажа',
+    lines:opened()?['Все кристаллы собраны.','Следуй за огоньками к лифту','и войди в светящуюся дверь.']:
+      gem?['Коснись кристалла. Герой пойдёт','к нему сам. Собери все кристаллы','и вернись к сияющему лифту.']:
+      ['Сверху видно, сколько собрано.','Собери кристаллы и разбуди бутоны,','если они есть. Вернись к лифту.'],
+    action:go,next:go,cta:gem?'К кристаллу':'Играть'}
+}
+function drawLesson(){
+  const {target,title,lines,next,cta,action}=lessonAnchor();
+  if(!target){endLesson();return}
+  lessonNext=next;
+  const say='Шаг '+(lesson+1)+' из 5. '+title+(/[.!?]$/.test(title)?' ':'. ')+lines.join(' ');
+  if($('tourLive').textContent!==say)$('tourLive').textContent=say;
+  buttons=[];
+  const {x,y,w,h}=target;
+  const left=padL+12,top=padT+12,right=W-padR-12,bottom=H-padB-12;
+  const vertical=max(y-top-h/2,bottom-y-h/2),horizontal=max(x-left-w/2,right-x-w/2);
+  const scale=min(1.2,(right-left)/480,(bottom-top)/300,max(vertical/350,horizontal/538));
+  const width=460*scale,height=272*scale;
+  const gap=74*scale;
+  const spaces=[
+    [x,y-h/2-gap-height/2,y-h/2-top-height-gap,-pi/2],
+    [x,y+h/2+gap+height/2,bottom-y-h/2-height-gap,pi/2],
+    [x-w/2-gap-width/2,y,x-w/2-left-width-gap,pi],
+    [x+w/2+gap+width/2,y,right-x-w/2-width-gap,0]
+  ];
+  const best=spaces.sort((a,b)=>b[2]-a[2])[0];
+  const cx=clamp(best[0],left+width/2,right-width/2);
+  const cy=clamp(best[1],top+height/2,bottom-height/2);
+  // Cut an opening in the shade without redrawing the focused control.
+  const windowPath=new Path2D(),radius=min(lesson===2||lesson===3?110:36,h/2+7,w/2+7);
+  const a=x-w/2-7,b=y-h/2-7,u=x+w/2+7,v=y+h/2+7;
+  windowPath.moveTo(a+radius,b);windowPath.arcTo(u,b,u,v,radius);windowPath.arcTo(u,v,a,v,radius);
+  windowPath.arcTo(a,v,a,b,radius);windowPath.arcTo(a,b,u,b,radius);windowPath.closePath();
+  const shade=new Path2D(windowPath);shade.rect(-1,-1,W+2,H+2);
+  c.fillStyle='#02172caa';c.fill(shade,'evenodd');
+  finish(windowPath,null,'#fff8a0',4);
+  const angle=best[3],wave=reduced?0:4*sin(clock*5);
+  const offset=(abs(cos(angle))>.5?w:h)/2+15+wave;
+  cast(x+cos(angle)*offset,y+sin(angle)*offset,scale,scale,angle);
+  path('M0 0L25 -21L25 -9H51V9H25V21Z','#ff414b','#fffbc9',3.5);
+  back();
+  hit(x,y,w+12,h+12,()=>{if(performance.now()-lessonSince>=230)(action||nextLesson)()});
+  cast(cx,cy,scale);
+  box(-230,-131,460,272,32,'#06182a');
+  box(-230,-136,460,272,32,vert(-136,272,'#1b606c','#0a3048','#092740'),'#7ce7c7',3.4);
+  box(-221,-127,442,254,26,null,'#7beacd42',1.8);
+  for(let i=0;i<5;i++){
+    const ix=(i-2)*23;
+    if(i<=lesson)glint(ix,-108,i===lesson?10:7,i<lesson?mint:gold,1.1);
+    else disc(ix,-108,4,'#86b5b7')
+  }
+  text(title,0,-71,31,'#ffec99',ink,3.8,900,'center',407);
+  lines.forEach((s,i)=>text(s,0,-31+i*30,22,white,'',0,650,'center',416));
+  const first=buttons.length;
+  badgeButton(-112,85,180,60,null,'Пропустить',endLesson);
+  button(98,86,208,60,cta||'Дальше',nextLesson);
+  back();
+  for(let i=first;i<buttons.length;i++){
+    const btn=buttons[i];btn.x=cx+btn.x*scale;btn.y=cy+btn.y*scale;btn.w*=scale;btn.h*=scale
+  }
+}
+
 // Закрытые пары. Открывать соединение можно только по кнопке в окне «Онлайн».
 // Тема вычисляется из случайного приглашения. Ключ в адрес и в тему не входит.
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -2763,7 +3641,7 @@ function packet(type,...parts){
 function token(n=16){
   return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 }
-const clubKey='druzi.pairs.1',channels=new Map();
+let clubKey='druzi.pairs.1';const channels=new Map();
 let socket=null,ready=false,me='',friends=[],looking=false,clubTimer,serial=0,waiting=null,duo=null,latest=null,netNote='',ephemeral='';
 const validKey=s=>typeof s==='string'&&/^[\w-]{22}$/.test(s);
 const validName=s=>typeof s==='string'&&/^[\w-]{8}$/.test(s);
@@ -2894,7 +3772,7 @@ function openShare(){
   $('shareResult').textContent='';$('gameURL').value=gameURL;
   $('sendMax').href=maxShare('Поиграем в «Друзи • Кристальное эхо»? 💚\n'+shareHint+'\n'+gameURL);
   $('moreGame').hidden=!navigator.share;
-  $('offlineCopy').hidden=location.origin!==new URL(gameURL).origin
+  $('offlineCopy').hidden=!webGame;$('offlineCopy').href=onPages?'./':'/Druzi.html'
 }
 function closeShare(){
   $('sendGame').hidden=true;show('menu');resize()
@@ -2935,7 +3813,7 @@ function clubUI(){
   const el=$('friendsList'),guests=$('guestPanel');
   const now=Date.now();el.replaceChildren();guests.replaceChildren();
   $('answerBox').hidden=!!waiting||!$('shareBox').hidden;
-  $('createRoom').textContent=$('shareBox').hidden?'Пригласить':'Скрыть код';
+  $('createRoom').textContent=$('shareBox').hidden?'Пригласить':'Скрыть ссылку';
   $('createRoom').disabled=!!waiting;
   $('findTeam').disabled=!!waiting;
   if(waiting){
@@ -2955,7 +3833,7 @@ function clubUI(){
       pairButton(row,'Нет',()=>{signal(ch,'no');ch.request=false;latest=null;clubUI()})
     }else if(!ch.sent)pairButton(row,'В друзья',()=>{ch.sent=true;signal(ch,'friend');clubUI()},'on')
   }
-  if(!friends.length)el.textContent=looking?'Сначала пригласи знакомого по коду. После игры нажми «В друзья».':'После игры нажми «В друзья».';
+  if(!friends.length)el.textContent=looking?'Сначала пригласи знакомого по ссылке. После игры нажми «В друзья».':'После игры нажми «В друзья».';
   for(let f of friends){
     const ch=channels.get(f.key),live=ch&&now-ch.seen<10000;
     const row=pairRow(el,petName(f.id),live?(ch.search?'Ищет команду':'В сети'):'Не в сети');
@@ -2975,16 +3853,16 @@ $('connectClub').onclick=connectClub;
 $('leaveClub').onclick=closeClub;
 $('createRoom').onclick=async()=>{
   if(!ready||waiting)return;
-  if(!$('shareBox').hidden){$('shareBox').hidden=true;netNote='Код ещё действует до выхода.';clubUI();return}
+  if(!$('shareBox').hidden){$('shareBox').hidden=true;netNote='Ссылка ещё действует до выхода.';clubUI();return}
   if(ephemeral&&!friends.some(f=>f.key===ephemeral)&&latest?.key!==ephemeral)channels.delete(ephemeral);
   ephemeral=token();const ch=await watch(ephemeral);if(!ch||ch.key!==ephemeral)return;
   $('offerText').value=inviteCode(ch.key);$('shareBox').hidden=false;
   $('inviteMax').href=maxShare(shareHint+'\n'+$('offerText').value);
-  netNote='Передай код одному другу.';clubUI()
+  netNote='Передай ссылку одному другу.';clubUI()
 };
 $('joinRoom').onclick=async()=>{
   const key=parseInvite($('inviteText').value);
-  if(!key||key===ephemeral){netNote='Вставь код друга целиком, начиная с Druzi-';clubUI();return}
+  if(!key||key===ephemeral){netNote='Вставь ссылку от друга целиком';clubUI();return}
   if(channels.size>30&&!channels.has(key)){netNote='Открой онлайн заново.';clubUI();return}
   knock(await watch(key))
 };
@@ -3134,141 +4012,12 @@ function duoMenu(){
   })
 }
 
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function readLocal(k){try{return localStorage.getItem(k)}catch{return null}}
-function putLocal(k,v){try{localStorage.setItem(k,v)}catch{}}
-// First visit: point at real menu and HUD controls. Never advance the game
-// clock or touch the player's saved run while a tip is over the level.
-let lesson=-1,tourButton=null,lessonNext=null,lessonSince=0,lessonProfile=false;
-const guideKey=()=> 'druzi.steps.file.1';
-function teach(n){
-  release();buttons=[];lesson=n;lessonSince=performance.now();lessonNext=null;
-  $('tourLive').textContent='';
-}
-function startLesson(){
-  if(!duo&&mode==='menu'&&!parseInvite(location.hash)&&!readLocal(guideKey()))teach(0)
-}
-function endLesson(){
-  if(lesson<0)return;
-  putLocal(guideKey(),'done');teach(-1);
-  if(mode==='play'&&level===1&&!duo&&!opened()){
-    hint(score?'Следуй за огоньками':'Коснись золотого кристалла!',3.3);
-    stepTime=0
-  }
-}
-function nextLesson(){
-  if(performance.now()-lessonSince<230||!lessonNext)return;
-  const go=lessonNext;lessonNext=null;go()
-}
-function startPractice(){
-  const play=tourButton?.action;
-  if(!play)return;
-  teach(-1);play();
-  if(mode==='play'&&!duo){
-    noteTime=0;stepTime=0;teach(2)
-  }else putLocal(guideKey(),'done')
-}
-function lessonAnchor(){
-  const {x,y,r,ex,ey,er}=controls();
-  const resume=data.started;
-  if(lesson===0){
-    const target=buttons.find(b=>b.action===openCode);
-    return {target,action:()=>{lessonProfile=true;teach(-1);openCode()},
-      title:location.protocol==='https:'?'Игра без входа':'Игра без интернета',lines:autoOK?['Твоя игра сохранится здесь,','в этом браузере. Для переноса','нажми «Прогресс».']:['Браузер не сохраняет игру.','Перед выходом скопируй код','в разделе «Прогресс».'],
-      next:()=>teach(1)}
-  }
-  if(lesson===1)return {target:tourButton,action:nextLesson,
-    title:resume?'Продолжим игру':'Первый этаж',
-    lines:resume?['Нажми «Продолжить». Твой герой','вернётся на этаж '+data.run.n+'.','Для игры с другом есть «Онлайн».']:
-    ['Нажми «Играть офлайн».','Собери 4 кристалла и вернись','к лифту. Я покажу, как играть!'],
-    next:startPractice,cta:resume?'Продолжить':'Начать'};
-  if(lesson===2)return {target:{x,y,w:2*r,h:2*r},title:'Как двигаться',
-    lines:['Веди кружок в сторону, куда хочешь','пойти. Или коснись места на карте.','На компьютере подойдут стрелки.'],next:()=>teach(3)};
-  if(lesson===3)return {target:{x:ex,y:ey,w:2*er,h:2*er},title:member().skill,lines:[
-    data.who===0?'Кнопка с камертоном усыпляет':'Кнопка с камертоном включает',
-    data.who===0?'твистеров. А кнопка «Бег» выше':'силу героя. Кнопка «Бег» выше',
-    'ускоряет тебя, пока есть силы.'],next:()=>teach(4)};
-  const gem=items.filter(o=>!o.done&&!iceOn(o)).map(o=>({x:o.x-cam.x+W/2,y:o.y-cam.y+H/2-34,w:105,h:118}))
-    .filter(g=>g.x>padL+60&&g.x<W-padR-60&&g.y>padT+125&&g.y<H-padB-145)
-    .sort((a,b)=>Math.hypot(a.x-W/2,a.y-H/2)-Math.hypot(b.x-W/2,b.y-H/2))[0];
-  const target=gem||{x:padL+96,y:padT+47,w:161,h:66};
-  const go=()=>{endLesson();if(gem){goTo(gem);if(clickPath.length)noteTime=0}};
-  return {target,title:opened()?'Лифт открыт!':gem?'Поймай кристалл!':'Цель этажа',
-    lines:opened()?['Все кристаллы собраны.','Следуй за огоньками к лифту','и войди в светящуюся дверь.']:
-      gem?['Коснись кристалла. Герой пойдёт','к нему сам. Собери все кристаллы','и вернись к сияющему лифту.']:
-      ['Сверху видно, сколько собрано.','Собери кристаллы и разбуди бутоны,','если они есть. Вернись к лифту.'],
-    action:go,next:go,cta:gem?'К кристаллу':'Играть'}
-}
-function drawLesson(){
-  const {target,title,lines,next,cta,action}=lessonAnchor();
-  if(!target){endLesson();return}
-  lessonNext=next;
-  const say='Шаг '+(lesson+1)+' из 5. '+title+(/[.!?]$/.test(title)?' ':'. ')+lines.join(' ');
-  if($('tourLive').textContent!==say)$('tourLive').textContent=say;
-  buttons=[];
-  const {x,y,w,h}=target;
-  const left=padL+12,top=padT+12,right=W-padR-12,bottom=H-padB-12;
-  const vertical=max(y-top-h/2,bottom-y-h/2),horizontal=max(x-left-w/2,right-x-w/2);
-  const scale=min(1.2,(right-left)/480,(bottom-top)/300,max(vertical/350,horizontal/538));
-  const width=460*scale,height=272*scale;
-  const gap=74*scale;
-  const spaces=[
-    [x,y-h/2-gap-height/2,y-h/2-top-height-gap,-pi/2],
-    [x,y+h/2+gap+height/2,bottom-y-h/2-height-gap,pi/2],
-    [x-w/2-gap-width/2,y,x-w/2-left-width-gap,pi],
-    [x+w/2+gap+width/2,y,right-x-w/2-width-gap,0]
-  ];
-  const best=spaces.sort((a,b)=>b[2]-a[2])[0];
-  const cx=clamp(best[0],left+width/2,right-width/2);
-  const cy=clamp(best[1],top+height/2,bottom-height/2);
-  // Cut an opening in the shade without redrawing the focused control.
-  const windowPath=new Path2D(),radius=min(lesson===2||lesson===3?110:36,h/2+7,w/2+7);
-  const a=x-w/2-7,b=y-h/2-7,u=x+w/2+7,v=y+h/2+7;
-  windowPath.moveTo(a+radius,b);windowPath.arcTo(u,b,u,v,radius);windowPath.arcTo(u,v,a,v,radius);
-  windowPath.arcTo(a,v,a,b,radius);windowPath.arcTo(a,b,u,b,radius);windowPath.closePath();
-  const shade=new Path2D(windowPath);shade.rect(-1,-1,W+2,H+2);
-  c.fillStyle='#02172caa';c.fill(shade,'evenodd');
-  finish(windowPath,null,'#fff8a0',4);
-  const angle=best[3],wave=reduced?0:4*sin(clock*5);
-  const offset=(abs(cos(angle))>.5?w:h)/2+15+wave;
-  cast(x+cos(angle)*offset,y+sin(angle)*offset,scale,scale,angle);
-  path('M0 0L25 -21L25 -9H51V9H25V21Z','#ff414b','#fffbc9',3.5);
-  back();
-  hit(x,y,w+12,h+12,()=>{if(performance.now()-lessonSince>=230)(action||nextLesson)()});
-  cast(cx,cy,scale);
-  box(-230,-131,460,272,32,'#06182a');
-  box(-230,-136,460,272,32,vert(-136,272,'#1b606c','#0a3048','#092740'),'#7ce7c7',3.4);
-  box(-221,-127,442,254,26,null,'#7beacd42',1.8);
-  for(let i=0;i<5;i++){
-    const ix=(i-2)*23;
-    if(i<=lesson)glint(ix,-108,i===lesson?10:7,i<lesson?mint:gold,1.1);
-    else disc(ix,-108,4,'#86b5b7')
-  }
-  text(title,0,-71,31,'#ffec99',ink,3.8,900,'center',407);
-  lines.forEach((s,i)=>text(s,0,-31+i*30,22,white,'',0,650,'center',416));
-  const first=buttons.length;
-  badgeButton(-112,85,180,60,null,'Пропустить',endLesson);
-  button(98,86,208,60,cta||'Дальше',nextLesson);
-  back();
-  for(let i=first;i<buttons.length;i++){
-    const btn=buttons[i];btn.x=cx+btn.x*scale;btn.y=cy+btn.y*scale;btn.w*=scale;btn.h*=scale
-  }
-}
-
 function openCode(){
-  $('backCode').textContent=lessonProfile?'Дальше':'Назад';$('vault').scrollTop=0;
   if(duo)return;
   saveOrigin=mode;persist(true);show('code');
-  $('vault').hidden=false;sizeVault();$('myCode').value=data.started?encode(data):'';
-  $('mine').hidden=!data.started;$('theirCode').value='';$('codeMsg').textContent='';
-  $('saveState').textContent=stale?'Есть новая партия в другой вкладке. Здесь сохранение остановлено. Скопируй код этой партии перед выходом.':!autoOK?'Автосохранение недоступно. Скопируй код перед выходом.':saveFault?'Сохранение повреждено. Введи свой код.':'Игра сохраняется в этом браузере.';
-  $('saveState').className=autoOK&&!saveFault?'':'alert';
-  $('saveInfo').textContent='Перед сменой телефона, браузера или файла сохрани код в заметках. Открой там игру и введи его ниже.';
-  proposeCode(null)
-}
-function proposeCode(p){
-  proposed=p;$('restoreNow').hidden=!p;$('checkCode').hidden=!!p;
-  if(p)$('codeMsg').textContent='Этаж '+p.run.n+' • '+roster[p.who].name+' • Монеты '+p.coins+'. Игра и покупки заменятся данными из кода.'
+  $('vault').hidden=false;sizeVault();$('vault').scrollTop=0;
+  $('tourProfile').hidden=!lessonProfile;$('backCode').textContent=lessonProfile?'Дальше':'Назад';
+  showSync();syncNow();probeDevice()
 }
 function sizeVault(){
   const vault=$(mode==='club'?'club':mode==='share'?'sendGame':'vault');if(vault.hidden)return;
@@ -3283,24 +4032,10 @@ function sizeVault(){
 }
 window.visualViewport?.addEventListener('scroll',sizeVault);
 function closeCode(){
-  $('vault').hidden=true;$('theirCode').blur();$('myCode').blur();show(saveOrigin);resize();
+  $('vault').hidden=true;show(saveOrigin);resize();
   if(lessonProfile){lessonProfile=false;teach(1)}
 }
 $('backCode').onclick=closeCode;
-$('theirCode').oninput=()=>{proposeCode(null);$('codeMsg').textContent=''};
-$('checkCode').onclick=()=>{
-  const p=decode($('theirCode').value);if(p)proposeCode(p);
-  else $('codeMsg').textContent='Проверь код. Сохранение не изменилось.'
-};
-$('restoreNow').onclick=()=>{
-  if(!proposed)return;
-  active=false;data=proposed;pet=data.pet;rollDay();recovered=false;storeBoth();closeCode();loadRun(true)
-};
-$('copyCode').onclick=async()=>{
-  let t=$('myCode'),ok=false;t.focus();t.select();t.setSelectionRange(0,t.value.length);
-  try{await navigator.clipboard.writeText(t.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}
-  $('codeMsg').textContent=ok?'Код скопирован! Вставь его в заметки.':'Выдели код и нажми «Копировать».'
-};
 function sparkle(x,y,color,n=15,force=160){
   for(let i=0;i<n;i++){
     let angle=Math.random()*tau,v=Math.random()*force,l=.42+Math.random()*.56;
@@ -3472,7 +4207,7 @@ function adopt(state){
     else{data.started=true;storeBoth()}
     if(wardOrigin==='shop')shopIndex=id;
     tryPet(k);wardReady=performance.now()+430;
-    wardMessage=!autoOK?'Сохрани код в разделе «Прогресс»':k<0?'До встречи!':name+' с тобой!';
+    wardMessage=k<0?'До встречи!':name+' с тобой!';
     wardUntil=clock+1.6;show('ward');sfx(price?'win':'gem')
   }
   if(!price){apply();return}
@@ -3581,7 +4316,7 @@ function wardAction(){
     if(wardOrigin==='shop')shopIndex=data.who;
     wardReady=performance.now()+430;shopBounce=clock;
     wardMessage=gear?(equipped?'Снято':'Предмет надет'):'Готово!';
-    if(!autoOK)wardMessage='Скопируй код в разделе «Прогресс»';
+    if(stale)wardMessage='Открой профиль и войди заново';
     wardUntil=clock+1.55;sfx(have?'gem':'win');show('ward')
   }
   if(have){apply();return}
@@ -4483,7 +5218,7 @@ function menu(){
   }
   badgeButton(cx-207*nk,ny,106*nk,62*nk,null,'Этажи',()=>{page=Math.floor((data.run.n-1)/6);show('stages')});
   badgeButton(cx-88*nk,ny,116*nk,62*nk,null,'Образы',wardrobe);
-  badgeButton(cx+44*nk,ny,132*nk,62*nk,null,'Прогресс',openCode);
+  badgeButton(cx+44*nk,ny,132*nk,62*nk,null,'Профиль',openCode);
   badgeButton(cx+190*nk,ny,144*nk,62*nk,null,'Поделиться',openShare,true);
   if(statusLine()){
     let y1=side?ny-56*nk:ny-54*nk;
@@ -4566,10 +5301,10 @@ function hud(){
   for(let [kind,secs] of [['speed',boost],['shield',shield]])if(secs>0){
     buffIcon(u+24,ybuff,kind,.75);text(Math.ceil(secs)+' с',u+68,ybuff,20,white,ink,5);ybuff+=49
   }
-  if(!autoOK){
+  if(stale||profile.issue){
     let u1=W-padR-91;
     box(u1-72,v+66,144,31,14,'#79284b',gold,2);
-    text('Нет сохранения',u1,v+81,16,white);hit(u1,v+81,146,34,openCode)
+    text('См. профиль',u1,v+81,16,white);hit(u1,v+81,146,34,openCode)
   }
   circleButton(W-padR-47,v+30,'pause',pause,30);
   circleButton(W-padR-120,v+30,'map',mapView,30);
@@ -4979,7 +5714,7 @@ function overlays(){
     button(-88,-70,238,66,'Продолжить',pause);
     badgeButton(126,-70,160,63,null,'Задания',openDaily,true);
     badgeButton(-107,20,198,56,'looks','Образы',wardrobe);
-    badgeButton(107,20,198,56,'save','Прогресс',openCode);
+    badgeButton(107,20,198,56,'save','Профиль',openCode);
     badgeButton(-107,98,198,57,null,'Магазин',openShop,true);
     badgeButton(107,98,198,57,null,showWay?'Подсказки вкл.':'Подсказки выкл.',()=>{showWay=!showWay;prefs()});
     badgeButton(-149,173,143,57,null,'Переиграть',()=>ask('Заново?',['Начнёшь этот этаж сначала.','Все награды останутся.'],'Переиграть',()=>{carryFloor(level);loadRun(false)}));
@@ -5018,9 +5753,9 @@ function overlays(){
       [3,'Найди розовую звезду','Включит щит и скорость на 7 секунд'],
       [4,'Вернись к лифту','Заходи, когда дверь засветится'],
       [5,'Ускоряйся, пока есть силы','Касайся «Бег» или держи Shift'],
-      [6,'Взять • E   /   Рюкзак • B','Нажми на ячейку или цифру 1–4, чтобы использовать.']
+      [6,'Взять • E   /   Рюкзак • B','Коснись ячейки или нажми 1–4.']
     ]){
-      let y=-213+i*71;
+      let y=-213+i*67;
       if(i===0)gardenFriend(data.who,-191,y+35,69,clock);
       if(i===1)amber(-191,y,.88);
       if(i===2)icon('fork',-191,y,.95,gold);
@@ -5111,6 +5846,7 @@ function goTo(p){
 }
 function buttonAt(p){return buttons.find(b=>abs(p.x-b.x)<=b.w/2&&abs(p.y-b.y)<=b.h/2)}
 screenCanvas.addEventListener('pointerdown',e=>{
+  if(gateLocked)return;
   if(e.button!==0)return;e.preventDefault();wake();
   if(e.pointerType==='touch')touch=true;
   const p=pos(e),b=buttonAt(p);
@@ -5137,6 +5873,7 @@ for(let type of ['pointerup','pointercancel','lostpointercapture'])screenCanvas.
 });
 screenCanvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('keydown',e=>{
+  if(gateLocked)return;
   if(lesson>=0){
     if(e.altKey||e.ctrlKey||e.metaKey)return;
     if(['Escape','Enter','Space','ArrowRight'].includes(e.code)){
@@ -5186,7 +5923,7 @@ window.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-function unfocus(){release();if(lesson>=0)return;if(mode==='play')show('pause');else if(active)persist(true)}
+function unfocus(){if(gateLocked)return;release();if(lesson>=0){syncNow();return}if(mode==='play')show('pause');else if(active)persist(true);syncNow()}
 window.addEventListener('pagehide',unfocus);
 document.addEventListener('freeze',unfocus);
 window.addEventListener('blur',unfocus);
@@ -5206,7 +5943,8 @@ let previous=0;
 function frame(now){
   const dt=min(.067,max(0,(now-previous)/1000));previous=now;clock+=dt;
   if(sizePending){sizePending=false;resize()}
-  if(mode==='code'||mode==='club'||mode==='share'||document.hidden){requestAnimationFrame(frame);return}
+  if(document.hidden||!gateLocked&&(mode==='code'||mode==='club'||mode==='share')){requestAnimationFrame(frame);return}
+  if(gateLocked){drawLogin();requestAnimationFrame(frame);return}
   if(clock>=dailyNextCheck){dailyNextCheck=clock+.5;if(rollDay())persist(true)}
   if(duo)duoStep();
   if(lesson<0&&mode==='play'&&(!duo||duo.synced&&Date.now()-duo.last<4000)){
@@ -5219,9 +5957,7 @@ function frame(now){
   if(lesson>=0)drawLesson();
   requestAnimationFrame(frame)
 }
-restore();resize();requestAnimationFrame(frame);
-const roomFromLink=parseInvite(location.hash);
-if(roomFromLink){$('inviteText').value='Druzi-'+roomFromLink;openClub()}else startLesson();
+startGate();resize();requestAnimationFrame(frame);
 })();
 </script>
 </body>
